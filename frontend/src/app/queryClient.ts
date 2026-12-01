@@ -1,5 +1,6 @@
 import { MutationCache, QueryClient } from '@tanstack/react-query'
 import { useToastStore } from '../stores/toastStore'
+import { t } from '../i18n'
 
 declare module '@tanstack/react-query' {
   interface Register {
@@ -14,7 +15,7 @@ declare module '@tanstack/react-query' {
 
 function extractErrorMessage(error: unknown): string {
   const message = (error as { response?: { data?: { message?: string } } })?.response?.data?.message
-  return message ?? 'Something went wrong. Please try again.'
+  return message ?? t('Something went wrong. Please try again.')
 }
 
 export const queryClient = new QueryClient({

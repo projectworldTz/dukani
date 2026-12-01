@@ -76,10 +76,12 @@ import { useAuthStore } from '../../stores/authStore'
 import { usePlatform } from '../../hooks/usePlatform'
 import { useToastStore } from '../../stores/toastStore'
 import { SessionsDialog } from '../common/SessionsDialog'
+import { LanguageMenuItem } from '../common/LanguageSwitch'
 import { CalculatorPanel } from '../calculator/CalculatorPanel'
 import { TrialBanner } from '../subscription/TrialBanner'
 import { useCalculatorStore } from '../calculator/calculatorStore'
 
+import { t } from '../../i18n'
 const DRAWER_WIDTH = 264
 /** Sidebar look per platform: navy/blue for the general POS, deep teal for the pharmacy. */
 const BRAND = {
@@ -113,47 +115,47 @@ interface NavEntry extends Access {
  * a cashier never sees screens they can't use.
  */
 const NAV: NavEntry[] = [
-  { label: 'Dashboard', path: '/', icon: <HomeRounded /> },
+  { label: t("Dashboard"), path: '/', icon: <HomeRounded /> },
   {
-    label: 'Sales (POS)',
+    label: t("Sales (POS)"),
     icon: <PointOfSaleOutlined />,
     children: [
-      { label: 'New sale', path: '/pos', permission: 'sales.create' },
-      { label: 'Sales history', path: '/sales', anyOf: ['sales.view.own', 'sales.view.all'] },
-      { label: 'Quotations', path: '/quotations', permission: 'quotations.manage', advanced: true },
+      { label: t("New sale"), path: '/pos', permission: 'sales.create' },
+      { label: t("Sales history"), path: '/sales', anyOf: ['sales.view.own', 'sales.view.all'] },
+      { label: t("Quotations"), path: '/quotations', permission: 'quotations.manage', advanced: true },
     ],
   },
-  { label: 'Products', path: '/products', icon: <Inventory2Outlined />, permission: 'products.manage' },
-  { label: 'Customers', path: '/customers', icon: <GroupsOutlined />, permission: 'customers.manage' },
+  { label: t("Products"), path: '/products', icon: <Inventory2Outlined />, permission: 'products.manage' },
+  { label: t("Customers"), path: '/customers', icon: <GroupsOutlined />, permission: 'customers.manage' },
   {
-    label: 'Purchases',
+    label: t("Purchases"),
     icon: <LocalShippingOutlined />,
     advanced: true,
     children: [
-      { label: 'Purchase orders', path: '/purchases', permission: 'purchases.manage' },
-      { label: 'Suppliers', path: '/suppliers', permission: 'suppliers.manage' },
+      { label: t("Purchase orders"), path: '/purchases', permission: 'purchases.manage' },
+      { label: t("Suppliers"), path: '/suppliers', permission: 'suppliers.manage' },
     ],
   },
   {
-    label: 'Inventory',
+    label: t("Inventory"),
     icon: <WarehouseOutlined />,
     advanced: true,
     children: [
-      { label: 'Stock levels', path: '/inventory', permission: 'inventory.view' },
-      { label: 'Stock transfers', path: '/stock-transfers', permission: 'stock_transfers.manage' },
-      { label: 'Stock taking', path: '/stock-takes', permission: 'stock_takes.manage' },
+      { label: t("Stock levels"), path: '/inventory', permission: 'inventory.view' },
+      { label: t("Stock transfers"), path: '/stock-transfers', permission: 'stock_transfers.manage' },
+      { label: t("Stock taking"), path: '/stock-takes', permission: 'stock_takes.manage' },
     ],
   },
-  { label: 'Expenses', path: '/expenses', icon: <ReceiptLongOutlined />, anyOf: ['expenses.manage', 'expenses.view'] },
-  { label: 'Reports', path: '/reports', icon: <BarChartRounded />, permission: 'sales.view.all' },
+  { label: t("Expenses"), path: '/expenses', icon: <ReceiptLongOutlined />, anyOf: ['expenses.manage', 'expenses.view'] },
+  { label: t("Reports"), path: '/reports', icon: <BarChartRounded />, permission: 'sales.view.all' },
   {
-    label: 'Settings',
+    label: t("Settings"),
     icon: <SettingsOutlined />,
     children: [
-      { label: 'Business settings', path: '/settings', permission: 'business.settings.manage' },
-      { label: 'Staff', path: '/staff', permission: 'staff.manage' },
-      { label: 'Roles & permissions', path: '/roles', permission: 'roles.manage', advanced: true },
-      { label: 'Audit log', path: '/audit-log', permission: 'roles.manage', advanced: true },
+      { label: t("Business settings"), path: '/settings', permission: 'business.settings.manage' },
+      { label: t("Staff"), path: '/staff', permission: 'staff.manage' },
+      { label: t("Roles & permissions"), path: '/roles', permission: 'roles.manage', advanced: true },
+      { label: t("Audit log"), path: '/audit-log', permission: 'roles.manage', advanced: true },
     ],
   },
 ]
@@ -163,84 +165,84 @@ const NAV: NavEntry[] = [
  * drugs register. General-retail screens (quotations, stock transfers…) stay hidden.
  */
 const PHARMACY_NAV: NavEntry[] = [
-  { label: 'Dashboard', path: '/', icon: <HomeRounded /> },
+  { label: t("Dashboard"), path: '/', icon: <HomeRounded /> },
   {
-    label: 'Dispense',
+    label: t("Dispense"),
     icon: <LocalPharmacyRounded />,
     children: [
-      { label: 'New sale', path: '/pos', permission: 'sales.create' },
-      { label: 'Sales history', path: '/sales', anyOf: ['sales.view.own', 'sales.view.all'] },
-      { label: 'Prescriptions', path: '/prescriptions', anyOf: ['sales.view.own', 'sales.view.all'] },
+      { label: t("New sale"), path: '/pos', permission: 'sales.create' },
+      { label: t("Sales history"), path: '/sales', anyOf: ['sales.view.own', 'sales.view.all'] },
+      { label: t("Prescriptions"), path: '/prescriptions', anyOf: ['sales.view.own', 'sales.view.all'] },
     ],
   },
-  { label: 'Medicines', path: '/medicines', icon: <MedicationRounded />, permission: 'products.manage' },
-  { label: 'Stock & Expiry', path: '/expiry', icon: <EventBusyRounded />, permission: 'inventory.view' },
-  { label: 'Controlled Drugs', path: '/controlled-drugs', icon: <GppMaybeOutlined />, permission: 'inventory.view' },
-  { label: 'Customers', path: '/customers', icon: <GroupsOutlined />, permission: 'customers.manage' },
+  { label: t("Medicines"), path: '/medicines', icon: <MedicationRounded />, permission: 'products.manage' },
+  { label: t("Stock & Expiry"), path: '/expiry', icon: <EventBusyRounded />, permission: 'inventory.view' },
+  { label: t("Controlled Drugs"), path: '/controlled-drugs', icon: <GppMaybeOutlined />, permission: 'inventory.view' },
+  { label: t("Customers"), path: '/customers', icon: <GroupsOutlined />, permission: 'customers.manage' },
   {
-    label: 'Purchases',
+    label: t("Purchases"),
     icon: <LocalShippingOutlined />,
     advanced: true,
     children: [
-      { label: 'Purchase orders', path: '/purchases', permission: 'purchases.manage' },
-      { label: 'Suppliers', path: '/suppliers', permission: 'suppliers.manage' },
+      { label: t("Purchase orders"), path: '/purchases', permission: 'purchases.manage' },
+      { label: t("Suppliers"), path: '/suppliers', permission: 'suppliers.manage' },
     ],
   },
-  { label: 'Expenses', path: '/expenses', icon: <ReceiptLongOutlined />, anyOf: ['expenses.manage', 'expenses.view'] },
-  { label: 'Reports', path: '/reports', icon: <BarChartRounded />, permission: 'sales.view.all' },
+  { label: t("Expenses"), path: '/expenses', icon: <ReceiptLongOutlined />, anyOf: ['expenses.manage', 'expenses.view'] },
+  { label: t("Reports"), path: '/reports', icon: <BarChartRounded />, permission: 'sales.view.all' },
   {
-    label: 'Settings',
+    label: t("Settings"),
     icon: <SettingsOutlined />,
     children: [
-      { label: 'Business settings', path: '/settings', permission: 'business.settings.manage' },
-      { label: 'Staff', path: '/staff', permission: 'staff.manage' },
-      { label: 'Roles & permissions', path: '/roles', permission: 'roles.manage', advanced: true },
-      { label: 'Audit log', path: '/audit-log', permission: 'roles.manage', advanced: true },
+      { label: t("Business settings"), path: '/settings', permission: 'business.settings.manage' },
+      { label: t("Staff"), path: '/staff', permission: 'staff.manage' },
+      { label: t("Roles & permissions"), path: '/roles', permission: 'roles.manage', advanced: true },
+      { label: t("Audit log"), path: '/audit-log', permission: 'roles.manage', advanced: true },
     ],
   },
 ]
 
 /** Butchery & fresh foods: selling by weight, the daily price board and carcass cutting. */
 const BUTCHERY_NAV: NavEntry[] = [
-  { label: 'Dashboard', path: '/', icon: <HomeRounded /> },
+  { label: t("Dashboard"), path: '/', icon: <HomeRounded /> },
   {
-    label: 'Sales (POS)',
+    label: t("Sales (POS)"),
     icon: <PointOfSaleOutlined />,
     children: [
-      { label: 'New sale', path: '/pos', permission: 'sales.create' },
-      { label: 'Sales history', path: '/sales', anyOf: ['sales.view.own', 'sales.view.all'] },
+      { label: t("New sale"), path: '/pos', permission: 'sales.create' },
+      { label: t("Sales history"), path: '/sales', anyOf: ['sales.view.own', 'sales.view.all'] },
     ],
   },
-  { label: 'Products & Stock', path: '/products', icon: <Inventory2Outlined />, permission: 'products.manage' },
-  { label: 'Price Board', path: '/price-board', icon: <PriceChangeOutlined />, permission: 'products.manage' },
-  { label: 'Cut Carcass', path: '/carcass', icon: <ContentCutRounded />, permission: 'inventory.adjust' },
-  { label: 'Customers', path: '/customers', icon: <GroupsOutlined />, permission: 'customers.manage' },
+  { label: t("Products & Stock"), path: '/products', icon: <Inventory2Outlined />, permission: 'products.manage' },
+  { label: t("Price Board"), path: '/price-board', icon: <PriceChangeOutlined />, permission: 'products.manage' },
+  { label: t("Cut Carcass"), path: '/carcass', icon: <ContentCutRounded />, permission: 'inventory.adjust' },
+  { label: t("Customers"), path: '/customers', icon: <GroupsOutlined />, permission: 'customers.manage' },
   {
-    label: 'Purchases',
+    label: t("Purchases"),
     icon: <LocalShippingOutlined />,
     advanced: true,
     children: [
-      { label: 'Purchase orders', path: '/purchases', permission: 'purchases.manage' },
-      { label: 'Suppliers', path: '/suppliers', permission: 'suppliers.manage' },
+      { label: t("Purchase orders"), path: '/purchases', permission: 'purchases.manage' },
+      { label: t("Suppliers"), path: '/suppliers', permission: 'suppliers.manage' },
     ],
   },
-  { label: 'Expenses', path: '/expenses', icon: <ReceiptLongOutlined />, anyOf: ['expenses.manage', 'expenses.view'] },
-  { label: 'Reports', path: '/reports', icon: <BarChartRounded />, permission: 'sales.view.all' },
+  { label: t("Expenses"), path: '/expenses', icon: <ReceiptLongOutlined />, anyOf: ['expenses.manage', 'expenses.view'] },
+  { label: t("Reports"), path: '/reports', icon: <BarChartRounded />, permission: 'sales.view.all' },
   {
-    label: 'Settings',
+    label: t("Settings"),
     icon: <SettingsOutlined />,
     children: [
-      { label: 'Business settings', path: '/settings', permission: 'business.settings.manage' },
-      { label: 'Staff', path: '/staff', permission: 'staff.manage' },
-      { label: 'Roles & permissions', path: '/roles', permission: 'roles.manage', advanced: true },
-      { label: 'Audit log', path: '/audit-log', permission: 'roles.manage', advanced: true },
+      { label: t("Business settings"), path: '/settings', permission: 'business.settings.manage' },
+      { label: t("Staff"), path: '/staff', permission: 'staff.manage' },
+      { label: t("Roles & permissions"), path: '/roles', permission: 'roles.manage', advanced: true },
+      { label: t("Audit log"), path: '/audit-log', permission: 'roles.manage', advanced: true },
     ],
   },
 ]
 
-const PLATFORM_NAV: NavEntry[] = [{ label: 'Platform Admin', path: '/platform', icon: <AdminPanelSettings /> }]
+const PLATFORM_NAV: NavEntry[] = [{ label: t("Platform Admin"), path: '/platform', icon: <AdminPanelSettings /> }]
 
-const ROLE_LABELS: Record<string, string> = { 'Business Owner': 'Owner' }
+const ROLE_LABELS: Record<string, string> = { 'Business Owner': t('Owner') }
 
 function initialsOf(name?: string) {
   const parts = (name ?? '').trim().split(/\s+/)
@@ -258,15 +260,15 @@ function useClock() {
 
 function HelpDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const tips = [
-    ['Make a sale', 'Open Sales (POS) → New sale. Tap products or scan barcodes, then press Charge.'],
-    ['Add stock', 'Go to Products and press “Add stock” on the product that arrived.'],
-    ['Fix a wrong count', 'In Products press “Fix count” and type what is really on the shelf.'],
-    ['End of the day', 'On the sale screen press “End shift” and count your cash drawer.'],
-    ['Shortcuts at the till', 'F2 search · F4 charge · F6 hold the sale.'],
+    [t('Make a sale'), t('Open Sales (POS) → New sale. Tap products or scan barcodes, then press Charge.')],
+    [t('Add stock'), t('Go to Products and press “Add stock” on the product that arrived.')],
+    [t('Fix a wrong count'), t('In Products press “Fix count” and type what is really on the shelf.')],
+    [t('End of the day'), t('On the sale screen press “End shift” and count your cash drawer.')],
+    [t('Shortcuts at the till'), t('F2 search · F4 charge · F6 hold the sale.')],
   ]
   return (
     <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
-      <DialogTitle sx={{ fontWeight: 800 }}>Need help?</DialogTitle>
+      <DialogTitle sx={{ fontWeight: 800 }}>{t("Need help?")}</DialogTitle>
       <DialogContent>
         <Stack spacing={1.75}>
           {tips.map(([title, body]) => (
@@ -277,11 +279,11 @@ function HelpDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
               </Typography>
             </Box>
           ))}
-          <Alert severity="info">Still stuck? Ask your shop owner or manager — they can change settings and permissions.</Alert>
+          <Alert severity="info">{t("Still stuck? Ask your shop owner or manager — they can change settings and permissions.")}</Alert>
         </Stack>
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose}>Got it</Button>
+        <Button onClick={onClose}>{t("Got it")}</Button>
       </DialogActions>
     </Dialog>
   )
@@ -295,10 +297,10 @@ function MobileBottomNav({ pathname, onNavigate, onMore }: { pathname: string; o
   const hasPermission = useAuthStore((s) => s.hasPermission)
   const { isPharmacy, terms } = usePlatform()
   const tabs = [
-    { label: 'Home', path: '/', icon: <HomeRounded />, show: true },
+    { label: t("Home"), path: '/', icon: <HomeRounded />, show: true },
     { label: terms.products, path: terms.productsPath, icon: isPharmacy ? <MedicationRounded /> : <Inventory2Rounded />, show: hasPermission('products.manage') },
     { label: terms.sell, path: '/pos', icon: isPharmacy ? <LocalPharmacyRounded /> : <ShoppingCartRounded />, show: hasPermission('sales.create'), primary: true },
-    { label: 'Sales', path: '/sales', icon: <ReceiptRounded />, show: hasPermission('sales.view.own') || hasPermission('sales.view.all') },
+    { label: t("Sales"), path: '/sales', icon: <ReceiptRounded />, show: hasPermission('sales.view.own') || hasPermission('sales.view.all') },
   ].filter((t) => t.show)
 
   const tabSx = (active: boolean) => ({
@@ -313,7 +315,7 @@ function MobileBottomNav({ pathname, onNavigate, onMore }: { pathname: string; o
   return (
     <Box
       component="nav"
-      aria-label="Main"
+      aria-label={t("Main")}
       sx={{
         display: { xs: 'flex', md: 'none' },
         position: 'fixed',
@@ -352,7 +354,7 @@ function MobileBottomNav({ pathname, onNavigate, onMore }: { pathname: string; o
       })}
       <ButtonBase onClick={onMore} sx={tabSx(false)}>
         <MoreHorizRounded />
-        <Typography sx={{ fontSize: 11.5, fontWeight: 500 }}>More</Typography>
+        <Typography sx={{ fontSize: 11.5, fontWeight: 500 }}>{t("More")}</Typography>
       </ButtonBase>
     </Box>
   )
@@ -383,7 +385,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
   const resendVerification = useMutation({
     mutationFn: authApi.resendVerification,
-    onSuccess: () => useToastStore.getState().show('Verification email sent.', 'success'),
+    onSuccess: () => useToastStore.getState().show(t("Verification email sent."), 'success'),
   })
 
   // Refresh the cached profile once per session so permission and settings changes
@@ -419,8 +421,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
     // A group with a single visible page is shown as a plain link — no pointless dropdown.
     .map((entry) => (entry.children?.length === 1 ? { ...entry, path: entry.children[0].path, children: undefined } : entry))
 
-  const roleLabel = user?.roles.map((r) => ROLE_LABELS[r] ?? r).join(', ') || (isPlatformAdmin ? 'Platform admin' : '')
-  const storeSubtitle = isPlatformAdmin ? 'Platform administration' : settingsQuery.data?.settings?.address || roleLabel
+  const roleLabel = user?.roles.map((r) => ROLE_LABELS[r] ?? r).join(', ') || (isPlatformAdmin ? t('Platform admin') : '')
+  const storeSubtitle = isPlatformAdmin ? t('Platform administration') : settingsQuery.data?.settings?.address || roleLabel
 
   async function handleLogout() {
     try {
@@ -471,13 +473,13 @@ export function AppLayout({ children }: { children: ReactNode }) {
         )}
         <Box sx={{ textAlign: 'left' }}>
           <Typography sx={{ fontWeight: 800, fontSize: isPharmacy || isButchery ? 19.5 : 22, lineHeight: 1.1, color: '#FFFFFF', whiteSpace: 'nowrap' }}>
-            Dukani{' '}
+            {t("Dukani")}{' '}
             <Box component="span" sx={{ color: '#FBBF24' }}>
-              {isPharmacy ? 'Pharmacy' : isButchery ? 'Butchery' : 'POS'}
+              {isPharmacy ? t("Pharmacy") : isButchery ? t("Butchery") : 'POS'}
             </Box>
           </Typography>
           <Typography sx={{ fontSize: 11.5, color: 'rgba(226,232,240,0.75)', fontWeight: 500, whiteSpace: 'nowrap' }}>
-            {isPharmacy ? 'Safe, Smart Dispensing.' : isButchery ? 'Fresh Cuts, Fair Weight.' : 'Smart Shop, Easy Business.'}
+            {isPharmacy ? t("Safe, Smart Dispensing.") : isButchery ? t("Fresh Cuts, Fair Weight.") : t("Smart Shop, Easy Business.")}
           </Typography>
         </Box>
       </ButtonBase>
@@ -541,7 +543,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
           <ListItemIcon>
             <Logout />
           </ListItemIcon>
-          <ListItemText primary="Logout" slotProps={{ primary: { sx: { fontSize: 15, fontWeight: 500 } } }} />
+          <ListItemText primary={t("Logout")} slotProps={{ primary: { sx: { fontSize: 15, fontWeight: 500 } } }} />
         </ListItemButton>
         <ButtonBase
           onClick={() => setHelpOpen(true)}
@@ -549,8 +551,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
         >
           <HeadsetMicOutlined />
           <Box sx={{ flexGrow: 1 }}>
-            <Typography sx={{ fontWeight: 700, fontSize: 14 }}>Need Help?</Typography>
-            <Typography sx={{ fontSize: 12, color: 'rgba(226,232,240,0.75)' }}>Quick guide</Typography>
+            <Typography sx={{ fontWeight: 700, fontSize: 14 }}>{t("Need Help?")}</Typography>
+            <Typography sx={{ fontSize: 12, color: 'rgba(226,232,240,0.75)' }}>{t("Quick guide")}</Typography>
           </Box>
           <ArrowForward fontSize="small" />
         </ButtonBase>
@@ -576,13 +578,13 @@ export function AppLayout({ children }: { children: ReactNode }) {
         <AppBar position="sticky" color="inherit" elevation={0} sx={{ borderBottom: '1px solid', borderColor: 'divider', bgcolor: 'rgba(255,255,255,0.92)', backdropFilter: 'blur(8px)' }}>
           <Toolbar sx={{ justifyContent: 'space-between', gap: 1, px: { xs: 1, sm: 2, md: 3 }, minHeight: { xs: 60, sm: 76 } }}>
             <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', minWidth: 0 }}>
-              <IconButton onClick={() => setMobileOpen(true)} sx={{ display: { xs: showBottomNav ? 'none' : 'inline-flex', md: 'none' } }} aria-label="Open navigation">
+              <IconButton onClick={() => setMobileOpen(true)} sx={{ display: { xs: showBottomNav ? 'none' : 'inline-flex', md: 'none' } }} aria-label={t("Open navigation")}>
                 <MenuIcon />
               </IconButton>
               <ButtonBase
                 onClick={(e) => setStoreAnchor(e.currentTarget)}
                 sx={{ gap: 1.5, borderRadius: 2.5, p: 0.5, pr: 1, minWidth: 0, justifyContent: 'flex-start' }}
-                aria-label="Store menu"
+                aria-label={t("Store menu")}
               >
                 <Box sx={{ width: { xs: 38, sm: 50 }, height: { xs: 38, sm: 50 }, borderRadius: '10px', bgcolor: isPharmacy ? '#F0FDFA' : isButchery ? '#FFF1F2' : '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   {isPharmacy ? <LocalPharmacyRounded sx={{ color: 'primary.main', fontSize: { xs: 22, sm: 28 } }} /> : isButchery ? <KebabDiningRounded sx={{ color: 'primary.main', fontSize: { xs: 22, sm: 28 } }} /> : <StorefrontRounded sx={{ color: 'primary.main', fontSize: { xs: 22, sm: 28 } }} />}
@@ -590,7 +592,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 <Box sx={{ minWidth: 0, textAlign: 'left' }}>
                   <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
                     <Typography sx={{ fontWeight: 700, fontSize: { xs: 15, sm: 17 } }} noWrap>
-                      {isPlatformAdmin ? 'Dukani Platform' : user?.business?.name}
+                      {isPlatformAdmin ? t("Dukani Platform") : user?.business?.name}
                     </Typography>
                     <KeyboardArrowDown fontSize="small" color="action" />
                   </Stack>
@@ -616,10 +618,10 @@ export function AppLayout({ children }: { children: ReactNode }) {
               </Stack>
               <Divider orientation="vertical" flexItem sx={{ display: { xs: 'none', lg: 'block' }, my: 2 }} />
               {!isPlatformAdmin && (
-                <Tooltip title="Calculator (F9)">
+                <Tooltip title={t("Calculator (F9)")}>
                   <ButtonBase
                     onClick={() => openCalculator(true)}
-                    aria-label="Open calculator"
+                    aria-label={t("Open calculator")}
                     sx={{
                       gap: 0.75,
                       height: 40,
@@ -639,17 +641,17 @@ export function AppLayout({ children }: { children: ReactNode }) {
                   >
                     <CalculateOutlined sx={{ fontSize: 22 }} />
                     <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
-                      Calculator
+                      {t("Calculator")}
                     </Box>
                   </ButtonBase>
                 </Tooltip>
               )}
-              <IconButton onClick={(e) => setNotifAnchorEl(e.currentTarget)} aria-label="Notifications">
+              <IconButton onClick={(e) => setNotifAnchorEl(e.currentTarget)} aria-label={t("Notifications")}>
                 <Badge badgeContent={activeNotifQuery.data?.length ?? 0} color="error">
                   <NotificationsNoneRounded />
                 </Badge>
               </IconButton>
-              <ButtonBase onClick={(e) => setAnchorEl(e.currentTarget)} sx={{ borderRadius: 6, gap: 0.5, pl: 0.5 }} aria-label="Account menu">
+              <ButtonBase onClick={(e) => setAnchorEl(e.currentTarget)} sx={{ borderRadius: 6, gap: 0.5, pl: 0.5 }} aria-label={t("Account menu")}>
                 <Avatar sx={{ width: 40, height: 40, bgcolor: 'primary.main', fontSize: 15, fontWeight: 700 }}>{initialsOf(user?.name)}</Avatar>
                 <KeyboardArrowDown fontSize="small" color="action" sx={{ display: { xs: 'none', sm: 'block' } }} />
               </ButtonBase>
@@ -661,18 +663,18 @@ export function AppLayout({ children }: { children: ReactNode }) {
           {!isPlatformAdmin && hasPermission('business.settings.manage') && (
             <MenuItem onClick={() => { setStoreAnchor(null); navigate('/settings') }}>
               <ListItemIcon><SettingsOutlined fontSize="small" /></ListItemIcon>
-              Business settings
+              {t("Business settings")}
             </MenuItem>
           )}
           {!isPlatformAdmin && hasPermission('sales.create') && (
             <MenuItem onClick={() => { setStoreAnchor(null); navigate('/pos') }}>
               <ListItemIcon><PointOfSaleOutlined fontSize="small" /></ListItemIcon>
-              Open the till
+              {t("Open the till")}
             </MenuItem>
           )}
           <MenuItem onClick={() => { setStoreAnchor(null); setHelpOpen(true) }}>
             <ListItemIcon><HeadsetMicOutlined fontSize="small" /></ListItemIcon>
-            Help
+            {t("Help")}
           </MenuItem>
         </Menu>
 
@@ -680,7 +682,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
           {(activeNotifQuery.data?.length ?? 0) === 0 && (
             <MenuItem disabled sx={{ opacity: '1 !important' }}>
               <Typography variant="body2" color="text.secondary">
-                You're all caught up — no new notifications.
+                {t("You're all caught up — no new notifications.")}
               </Typography>
             </MenuItem>
           )}
@@ -719,12 +721,13 @@ export function AppLayout({ children }: { children: ReactNode }) {
           <Divider />
           <MenuItem onClick={() => { setAnchorEl(null); setSessionsOpen(true) }}>
             <ListItemIcon><SecurityRounded fontSize="small" /></ListItemIcon>
-            Active sessions
+            {t("Active sessions")}
           </MenuItem>
+          <LanguageMenuItem />
           <Divider />
           <MenuItem onClick={handleLogout}>
             <ListItemIcon><Logout fontSize="small" /></ListItemIcon>
-            Logout
+            {t("Logout")}
           </MenuItem>
         </Menu>
 
@@ -735,11 +738,11 @@ export function AppLayout({ children }: { children: ReactNode }) {
             sx={{ borderRadius: 0, bgcolor: 'warning.light' }}
             action={
               <Button color="inherit" size="small" onClick={handleExitImpersonation} sx={{ fontWeight: 700 }}>
-                Exit to Platform Admin
+                {t("Exit to Platform Admin")}
               </Button>
             }
           >
-            Viewing Dukani as <strong>{user?.business?.name ?? user?.name}</strong> — actions you take here affect their real data.
+            {t("Viewing Dukani as")} <strong>{user?.business?.name ?? user?.name}</strong> {t("— actions you take here affect their real data.")}
           </Alert>
         )}
         {user && !user.is_platform_admin && !user.email_verified_at && (
@@ -748,15 +751,15 @@ export function AppLayout({ children }: { children: ReactNode }) {
             sx={{ borderRadius: 0, py: { xs: 0, sm: 0.5 }, alignItems: 'center', '& .MuiAlert-message': { fontSize: { xs: 13, sm: 14 } } }}
             action={
               <Button color="inherit" size="small" loading={resendVerification.isPending} onClick={() => resendVerification.mutate()} sx={{ fontWeight: 700 }}>
-                Resend
+                {t("Resend")}
               </Button>
             }
           >
             <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
-              Please verify your email address ({user.email}) to secure your account.
+              {t("Please verify your email address (")}{user.email}{t(") to secure your account.")}
             </Box>
             <Box component="span" sx={{ display: { xs: 'inline', sm: 'none' } }}>
-              Please verify your email.
+              {t("Please verify your email.")}
             </Box>
           </Alert>
         )}

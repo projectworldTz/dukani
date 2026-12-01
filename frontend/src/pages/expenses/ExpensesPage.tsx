@@ -22,6 +22,7 @@ import { useState } from 'react'
 import { expenseCategoriesApi, expensesApi } from '../../api/endpoints/expenses'
 import { useAuthStore } from '../../stores/authStore'
 
+import { t } from '../../i18n'
 export function ExpensesPage() {
   const queryClient = useQueryClient()
   const currency = useAuthStore((s) => s.user?.business?.currency ?? '')
@@ -42,7 +43,7 @@ export function ExpensesPage() {
       setCategoryId(category.id)
       setNewCategoryName('')
     },
-    meta: { successMessage: 'Category added.' },
+    meta: { successMessage: t("Category added.") },
   })
 
   const createMutation = useMutation({
@@ -53,17 +54,17 @@ export function ExpensesPage() {
       setAmount('')
       setDescription('')
     },
-    meta: { successMessage: 'Expense recorded.' },
+    meta: { successMessage: t("Expense recorded.") },
   })
 
   return (
     <Box>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ justifyContent: 'space-between', alignItems: { xs: 'stretch', sm: 'center' }, mb: 3 }}>
         <Typography variant="h5" sx={{ fontWeight: 800 }}>
-          Expenses
+          {t("Expenses")}
         </Typography>
         <Button variant="contained" startIcon={<Add />} onClick={() => setDialogOpen(true)}>
-          Record expense
+          {t("Record expense")}
         </Button>
       </Stack>
 
@@ -71,10 +72,10 @@ export function ExpensesPage() {
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>Date</TableCell>
-              <TableCell>Category</TableCell>
-              <TableCell>Description</TableCell>
-              <TableCell align="right">Amount</TableCell>
+              <TableCell>{t("Date")}</TableCell>
+              <TableCell>{t("Category")}</TableCell>
+              <TableCell>{t("Description")}</TableCell>
+              <TableCell align="right">{t("Amount")}</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -93,11 +94,11 @@ export function ExpensesPage() {
       </Paper>
 
       <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} maxWidth="xs" fullWidth>
-        <DialogTitle>Record expense</DialogTitle>
+        <DialogTitle>{t("Record expense")}</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ mt: 1 }}>
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-              <TextField select label="Category" value={categoryId} onChange={(e) => setCategoryId(Number(e.target.value))} fullWidth>
+              <TextField select label={t("Category")} value={categoryId} onChange={(e) => setCategoryId(Number(e.target.value))} fullWidth>
                 {categoriesQuery.data?.map((c) => (
                   <MenuItem key={c.id} value={c.id}>
                     {c.name}
@@ -108,7 +109,7 @@ export function ExpensesPage() {
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
               <TextField
                 size="small"
-                label="New category"
+                label={t("New category")}
                 value={newCategoryName}
                 onChange={(e) => setNewCategoryName(e.target.value)}
                 fullWidth
@@ -119,18 +120,18 @@ export function ExpensesPage() {
                 loading={createCategoryMutation.isPending}
                 onClick={() => createCategoryMutation.mutate()}
               >
-                Add
+                {t("Add")}
               </Button>
             </Stack>
-            <TextField label="Amount" type="number" value={amount} onChange={(e) => setAmount(e.target.value)} fullWidth />
-            <TextField label="Date" type="date" value={date} onChange={(e) => setDate(e.target.value)} fullWidth />
-            <TextField label="Description" value={description} onChange={(e) => setDescription(e.target.value)} fullWidth multiline rows={2} />
+            <TextField label={t("Amount")} type="number" value={amount} onChange={(e) => setAmount(e.target.value)} fullWidth />
+            <TextField label={t("Date")} type="date" value={date} onChange={(e) => setDate(e.target.value)} fullWidth />
+            <TextField label={t("Description")} value={description} onChange={(e) => setDescription(e.target.value)} fullWidth multiline rows={2} />
           </Stack>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
+          <Button onClick={() => setDialogOpen(false)}>{t("Cancel")}</Button>
           <Button variant="contained" disabled={!categoryId || !amount} loading={createMutation.isPending} onClick={() => createMutation.mutate()}>
-            Save
+            {t("Save")}
           </Button>
         </DialogActions>
       </Dialog>

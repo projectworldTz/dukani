@@ -33,6 +33,11 @@ import { Link, useNavigate } from 'react-router-dom'
 import { BUSINESS_CATEGORIES } from '../../constants/businessCategories'
 import { FAQ, FEATURES, HERO, PLATFORMS } from '../../content/landing'
 
+import { getLang, t } from '../../i18n'
+import { LanguageButton } from '../../components/common/LanguageSwitch'
+
+/** FAQ entries already written in Swahili — hidden in Swahili mode, where the English ones are translated. */
+const SWAHILI_FAQ = new Set<string>(['Dukani ni nini?', 'Je, kuna kipindi cha majaribio bure?'])
 const FEATURE_ICONS: Record<(typeof FEATURES)[number]['key'], ComponentType<SvgIconProps>> = {
   checkout: PointOfSale,
   stock: Inventory2,
@@ -68,14 +73,15 @@ export function LandingPage() {
         <Container maxWidth="lg">
           <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', py: 2 }}>
             <Typography sx={{ fontWeight: 800, fontSize: 20 }} color="primary.main">
-              Dukani
+              {t("Dukani")}
             </Typography>
-            <Stack direction="row" spacing={1}>
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+              <LanguageButton />
               <Button component={Link} to="/login" variant="outlined">
-                Sign in
+                {t("Sign in")}
               </Button>
               <Button component={Link} to="/register" variant="contained" sx={{ display: { xs: 'none', sm: 'inline-flex' } }}>
-                Free trial
+                {t("Free trial")}
               </Button>
             </Stack>
           </Stack>
@@ -86,26 +92,28 @@ export function LandingPage() {
         <Container maxWidth="lg" sx={{ pt: { xs: 5, md: 8 }, pb: 4 }}>
           <Stack spacing={2} sx={{ textAlign: 'center', maxWidth: 820, mx: 'auto' }}>
             <Typography color="primary.main" sx={{ fontWeight: 700 }}>
-              {HERO.eyebrow}
+              {t(HERO.eyebrow)}
             </Typography>
             <Typography component="h1" variant="h3" sx={{ fontWeight: 800, fontSize: { xs: 28, md: 42 }, lineHeight: 1.2 }}>
-              {HERO.title}
+              {t(HERO.title)}
             </Typography>
             <Typography color="text.secondary" sx={{ fontSize: { xs: 16, md: 18 } }}>
-              {HERO.subtitle}
+              {t(HERO.subtitle)}
             </Typography>
-            <Typography lang="sw" color="text.secondary" sx={{ fontStyle: 'italic' }}>
+            {getLang() === 'en' && (
+              <Typography lang="sw" color="text.secondary" sx={{ fontStyle: 'italic' }}>
               {HERO.swahili}
             </Typography>
+            )}
           </Stack>
         </Container>
 
         <Container maxWidth="lg" sx={{ pb: 3 }}>
           <Typography component="h2" variant="subtitle1" sx={{ fontWeight: 700, mb: 0.5, textAlign: 'center' }}>
-            What kind of business do you run?
+            {t("What kind of business do you run?")}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 3, textAlign: 'center' }}>
-            Pick the closest match — you can change this anytime later.
+            {t("Pick the closest match — you can change this anytime later.")}
           </Typography>
 
           <Grid container spacing={1.5}>
@@ -142,10 +150,10 @@ export function LandingPage() {
 
           <Stack sx={{ alignItems: 'center', mt: 4, gap: 1 }}>
             <Button variant="contained" size="large" endIcon={<ArrowForward />} onClick={goToRegister}>
-              {selected ? `Register now — ${selected}` : HERO.cta}
+              {selected ? t('Register now — {category}', { category: selected }) : t(HERO.cta)}
             </Button>
             <Typography variant="caption" color="text.secondary">
-              14 days free · no payment needed to start
+              {t("14 days free · no payment needed to start")}
             </Typography>
           </Stack>
         </Container>
@@ -153,7 +161,7 @@ export function LandingPage() {
         <Box component="section" sx={{ bgcolor: 'background.paper', borderTop: '1px solid #e5e7eb', mt: 6, py: { xs: 5, md: 7 } }}>
           <Container maxWidth="lg">
             <Typography component="h2" variant="h5" sx={{ fontWeight: 800, textAlign: 'center', mb: 4 }}>
-              Everything you need to run your business
+              {t("Everything you need to run your business")}
             </Typography>
             <Grid container spacing={2.5}>
               {FEATURES.map((feature) => {
@@ -163,10 +171,10 @@ export function LandingPage() {
                     <Paper variant="outlined" sx={{ p: 2.5, height: '100%', borderRadius: 3 }}>
                       <Icon color="primary" sx={{ mb: 1 }} />
                       <Typography component="h3" sx={{ fontWeight: 700, mb: 0.5 }}>
-                        {feature.title}
+                        {t(feature.title)}
                       </Typography>
                       <Typography variant="body2" color="text.secondary">
-                        {feature.text}
+                        {t(feature.text)}
                       </Typography>
                     </Paper>
                   </Grid>
@@ -179,7 +187,7 @@ export function LandingPage() {
         <Box component="section" sx={{ py: { xs: 5, md: 7 } }}>
           <Container maxWidth="lg">
             <Typography component="h2" variant="h5" sx={{ fontWeight: 800, textAlign: 'center', mb: 4 }}>
-              Built for your kind of business
+              {t("Built for your kind of business")}
             </Typography>
             <Grid container spacing={2.5}>
               {PLATFORMS.map((platform) => {
@@ -190,10 +198,10 @@ export function LandingPage() {
                     <Paper variant="outlined" sx={{ p: 3, height: '100%', borderRadius: 3, bgcolor: style.bg, borderColor: 'transparent' }}>
                       <Icon sx={{ color: style.color, fontSize: 32, mb: 1 }} />
                       <Typography component="h3" variant="h6" sx={{ fontWeight: 800, color: style.color, mb: 1 }}>
-                        {platform.title}
+                        {t(platform.title)}
                       </Typography>
                       <Typography variant="body2" color="text.secondary">
-                        {platform.text}
+                        {t(platform.text)}
                       </Typography>
                     </Paper>
                   </Grid>
@@ -206,23 +214,23 @@ export function LandingPage() {
         <Box component="section" sx={{ bgcolor: 'background.paper', borderTop: '1px solid #e5e7eb', py: { xs: 5, md: 7 } }}>
           <Container maxWidth="md">
             <Typography component="h2" variant="h5" sx={{ fontWeight: 800, textAlign: 'center', mb: 3 }}>
-              Frequently asked questions
+              {t("Frequently asked questions")}
             </Typography>
-            {FAQ.map((item) => (
-              <Accordion key={item.q} disableGutters variant="outlined" sx={{ '&:not(:last-of-type)': { borderBottom: 0 } }}>
+            {FAQ.filter((item) => getLang() === 'en' || !SWAHILI_FAQ.has(item.q)).map((item) => (
+              <Accordion key={t(item.q)} disableGutters variant="outlined" sx={{ '&:not(:last-of-type)': { borderBottom: 0 } }}>
                 <AccordionSummary expandIcon={<ExpandMore />}>
                   <Typography component="h3" sx={{ fontWeight: 700 }}>
-                    {item.q}
+                    {t(item.q)}
                   </Typography>
                 </AccordionSummary>
                 <AccordionDetails>
-                  <Typography color="text.secondary">{item.a}</Typography>
+                  <Typography color="text.secondary">{t(item.a)}</Typography>
                 </AccordionDetails>
               </Accordion>
             ))}
             <Stack sx={{ alignItems: 'center', mt: 4 }}>
               <Button component={Link} to="/register" variant="contained" size="large" endIcon={<ArrowForward />}>
-                {HERO.cta}
+                {t(HERO.cta)}
               </Button>
             </Stack>
           </Container>
@@ -231,10 +239,10 @@ export function LandingPage() {
 
       <Box component="footer" sx={{ py: 4, textAlign: 'center' }}>
         <Typography variant="body2" color="text.secondary">
-          Already have an account? <Link to="/login">Sign in</Link>
+          {t("Already have an account?")} <Link to="/login">{t("Sign in")}</Link>
         </Typography>
         <Typography variant="caption" color="text.secondary">
-          Dukani by Project World Tanzania
+          {t("Dukani by Project World Tanzania")}
         </Typography>
       </Box>
     </Box>

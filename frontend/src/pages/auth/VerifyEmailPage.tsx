@@ -5,6 +5,7 @@ import { useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { authApi } from '../../api/endpoints/auth'
 
+import { t } from '../../i18n'
 export function VerifyEmailPage() {
   const [params] = useSearchParams()
   const token = params.get('token') ?? ''
@@ -51,7 +52,7 @@ export function VerifyEmailPage() {
             <StorefrontRounded sx={{ color: '#0B1A3A', fontSize: 20 }} />
           </Box>
           <Typography variant="h6" sx={{ fontWeight: 800 }}>
-            Dukani
+            {t("Dukani")}
           </Typography>
         </Box>
 
@@ -59,40 +60,40 @@ export function VerifyEmailPage() {
           <>
             <ErrorRounded sx={{ fontSize: 48, color: '#DC2626', mb: 1 }} />
             <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>
-              Invalid verification link
+              {t("Invalid verification link")}
             </Typography>
           </>
         ) : mutation.isPending || mutation.isIdle ? (
           <>
             <CircularProgress size={40} sx={{ color: '#3B82F6', mb: 2 }} />
             <Typography variant="body2" color="text.secondary">
-              Verifying your email…
+              {t("Verifying your email…")}
             </Typography>
           </>
         ) : mutation.isSuccess ? (
           <>
             <CheckCircleRounded sx={{ fontSize: 48, color: '#2563EB', mb: 1 }} />
             <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>
-              Email verified
+              {t("Email verified")}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              Your email address has been confirmed.
+              {t("Your email address has been confirmed.")}
             </Typography>
           </>
         ) : (
           <>
             <ErrorRounded sx={{ fontSize: 48, color: '#DC2626', mb: 1 }} />
             <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>
-              Verification failed
+              {t("Verification failed")}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              {(mutation.error as any)?.response?.data?.message ?? 'This link is invalid or has already been used.'}
+              {(mutation.error as any)?.response?.data?.message ?? t("This link is invalid or has already been used.")}
             </Typography>
           </>
         )}
 
         <Button component={Link} to="/" fullWidth sx={{ mt: 3 }} variant="outlined">
-          Go to Dukani
+          {t("Go to Dukani")}
         </Button>
       </Paper>
     </Box>

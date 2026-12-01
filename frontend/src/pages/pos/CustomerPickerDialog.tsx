@@ -25,6 +25,7 @@ import { useDeferredValue, useState } from 'react'
 import { customersApi, type CustomerRecord } from '../../api/endpoints/customers'
 import { useAuthStore } from '../../stores/authStore'
 
+import { t } from '../../i18n'
 interface Props {
   open: boolean
   onClose: () => void
@@ -59,7 +60,7 @@ export function CustomerPickerDialog({ open, onClose, onSelect }: Props) {
       queryClient.invalidateQueries({ queryKey: ['customers'] })
       choose(customer)
     },
-    meta: { successMessage: 'Customer added.' },
+    meta: { successMessage: t("Customer added.") },
   })
 
   function reset() {
@@ -79,14 +80,14 @@ export function CustomerPickerDialog({ open, onClose, onSelect }: Props) {
 
   return (
     <Dialog open={open} onClose={() => { reset(); onClose() }} maxWidth="xs" fullWidth fullScreen={fullScreen}>
-      <DialogTitle sx={{ fontWeight: 800 }}>{creating ? 'New customer' : 'Who is buying?'}</DialogTitle>
+      <DialogTitle sx={{ fontWeight: 800 }}>{creating ? t("New customer") : t("Who is buying?")}</DialogTitle>
       <DialogContent>
         {creating ? (
           <Stack spacing={2} sx={{ mt: 1 }}>
-            <TextField label="Customer name" value={name} onChange={(e) => setName(e.target.value)} autoFocus fullWidth required />
-            <TextField label="Phone number" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="e.g. 0712 345 678" fullWidth />
+            <TextField label={t("Customer name")} value={name} onChange={(e) => setName(e.target.value)} autoFocus fullWidth required />
+            <TextField label={t("Phone number")} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="e.g. 0712 345 678" fullWidth />
             <Typography variant="body2" color="text.secondary">
-              Saving the customer lets you track their purchases, give credit and loyalty points.
+              {t("Saving the customer lets you track their purchases, give credit and loyalty points.")}
             </Typography>
           </Stack>
         ) : (
@@ -99,10 +100,10 @@ export function CustomerPickerDialog({ open, onClose, onSelect }: Props) {
               onClick={() => choose(null)}
               sx={{ justifyContent: 'flex-start', mt: 1, mb: 2, py: 1.25 }}
             >
-              Walk-in customer (no name needed)
+              {t("Walk-in customer (no name needed)")}
             </Button>
             <TextField
-              placeholder="Search by name or phone…"
+              placeholder={t("Search by name or phone…")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               autoFocus
@@ -116,7 +117,7 @@ export function CustomerPickerDialog({ open, onClose, onSelect }: Props) {
                   <ListItemAvatar>
                     <Avatar sx={{ bgcolor: 'primary.main' }}>{c.name[0]?.toUpperCase()}</Avatar>
                   </ListItemAvatar>
-                  <ListItemText primary={c.name} secondary={c.phone ?? 'No phone'} slotProps={{ primary: { sx: { fontWeight: 600 } } }} />
+                  <ListItemText primary={c.name} secondary={c.phone ?? t("No phone")} slotProps={{ primary: { sx: { fontWeight: 600 } } }} />
                   <Stack spacing={0.5} sx={{ alignItems: 'flex-end' }}>
                     {c.loyalty_points > 0 && <Chip size="small" label={`${c.loyalty_points} pts`} color="success" variant="outlined" />}
                     {Number(c.outstanding_balance) > 0 && (
@@ -127,7 +128,7 @@ export function CustomerPickerDialog({ open, onClose, onSelect }: Props) {
               ))}
               {customersQuery.isSuccess && customers.length === 0 && (
                 <Box sx={{ py: 3, textAlign: 'center' }}>
-                  <Typography color="text.secondary">{search ? `No customer matches “${search}”.` : 'No customers saved yet.'}</Typography>
+                  <Typography color="text.secondary">{search ? t('No customer matches “{search}”.', { search }) : t("No customers saved yet.")}</Typography>
                 </Box>
               )}
             </List>
@@ -138,14 +139,14 @@ export function CustomerPickerDialog({ open, onClose, onSelect }: Props) {
       <DialogActions sx={{ px: 3, py: 1.5 }}>
         {creating ? (
           <>
-            <Button onClick={() => setCreating(false)}>Back</Button>
+            <Button onClick={() => setCreating(false)}>{t("Back")}</Button>
             <Button variant="contained" disabled={!name.trim()} loading={createMutation.isPending} onClick={() => createMutation.mutate()}>
-              Save & use customer
+              {t("Save & use customer")}
             </Button>
           </>
         ) : (
           <>
-            <Button onClick={() => { reset(); onClose() }}>Cancel</Button>
+            <Button onClick={() => { reset(); onClose() }}>{t("Cancel")}</Button>
             {canCreate && (
               <Button
                 variant="contained"
@@ -157,7 +158,7 @@ export function CustomerPickerDialog({ open, onClose, onSelect }: Props) {
                   else setName(search)
                 }}
               >
-                New customer
+                {t("New customer")}
               </Button>
             )}
           </>

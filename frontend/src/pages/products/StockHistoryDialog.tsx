@@ -5,20 +5,21 @@ import { inventoryApi } from '../../api/endpoints/inventory'
 import type { Product } from '../../types'
 import { formatQty, isWeighed } from '../../utils/quantity'
 
+import { t } from '../../i18n'
 /** Plain-language names for stock movement types. */
 const TYPE_LABELS: Record<string, string> = {
-  opening_stock: 'Starting stock',
-  purchase: 'Stock received',
-  sale: 'Sold',
-  sale_return: 'Customer return',
-  purchase_return: 'Returned to supplier',
-  adjustment: 'Count corrected',
-  damaged: 'Damaged',
-  expired: 'Expired',
-  lost: 'Lost',
-  stolen: 'Stolen',
-  transfer_in: 'Moved in from another branch',
-  transfer_out: 'Moved to another branch',
+  opening_stock: t('Starting stock'),
+  purchase: t('Stock received'),
+  sale: t('Sold'),
+  sale_return: t('Customer return'),
+  purchase_return: t('Returned to supplier'),
+  adjustment: t('Count corrected'),
+  damaged: t('Damaged'),
+  expired: t('Expired'),
+  lost: t('Lost'),
+  stolen: t('Stolen'),
+  transfer_in: t('Moved in from another branch'),
+  transfer_out: t('Moved to another branch'),
 }
 
 interface Props {
@@ -38,15 +39,15 @@ export function StockHistoryDialog({ open, product, onClose }: Props) {
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle sx={{ fontWeight: 800 }}>
-        Stock history
+        {t("Stock history")}
         <Typography variant="body2" color="text.secondary">
           {product?.name}
         </Typography>
       </DialogTitle>
       <DialogContent dividers>
-        {query.isLoading && <Typography color="text.secondary">Loading…</Typography>}
+        {query.isLoading && <Typography color="text.secondary">{t("Loading…")}</Typography>}
         {!query.isLoading && movements.length === 0 && (
-          <Typography color="text.secondary">No stock changes yet. Use “Add stock” to record items you have.</Typography>
+          <Typography color="text.secondary">{t("No stock changes yet. Use “Add stock” to record items you have.")}</Typography>
         )}
         <Stack>
           {movements.map((m, i) => (
@@ -77,7 +78,7 @@ export function StockHistoryDialog({ open, product, onClose }: Props) {
         </Stack>
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose}>Close</Button>
+        <Button onClick={onClose}>{t("Close")}</Button>
       </DialogActions>
     </Dialog>
   )

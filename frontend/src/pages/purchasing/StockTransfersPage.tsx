@@ -27,6 +27,7 @@ import { stockTransfersApi } from '../../api/endpoints/stockOps'
 import { useAuthStore } from '../../stores/authStore'
 import { useToastStore } from '../../stores/toastStore'
 
+import { t } from '../../i18n'
 const STATUS_COLORS: Record<string, 'default' | 'info' | 'warning' | 'success' | 'error'> = {
   draft: 'default',
   requested: 'info',
@@ -37,10 +38,10 @@ const STATUS_COLORS: Record<string, 'default' | 'info' | 'warning' | 'success' |
 }
 
 const NEXT_ACTION: Record<string, { action: string; label: string; permission: string }> = {
-  draft: { action: 'request', label: 'Request', permission: 'stock_transfers.manage' },
-  requested: { action: 'approve', label: 'Approve', permission: 'stock_transfers.approve' },
-  approved: { action: 'dispatch', label: 'Dispatch', permission: 'stock_transfers.manage' },
-  in_transit: { action: 'receive', label: 'Receive', permission: 'stock_transfers.manage' },
+  draft: { action: 'request', label: t("Request"), permission: 'stock_transfers.manage' },
+  requested: { action: 'approve', label: t("Approve"), permission: 'stock_transfers.approve' },
+  approved: { action: 'dispatch', label: t("Dispatch"), permission: 'stock_transfers.manage' },
+  in_transit: { action: 'receive', label: t("Receive"), permission: 'stock_transfers.manage' },
 }
 
 export function StockTransfersPage() {
@@ -62,15 +63,15 @@ export function StockTransfersPage() {
       setCreateOpen(false)
       setLines([])
     },
-    meta: { successMessage: 'Stock transfer created.' },
+    meta: { successMessage: t("Stock transfer created.") },
   })
 
   const ACTION_MESSAGES: Record<string, string> = {
-    request: 'Transfer requested.',
-    approve: 'Transfer approved.',
-    dispatch: 'Transfer dispatched.',
-    receive: 'Transfer received.',
-    cancel: 'Transfer cancelled.',
+    request: t('Transfer requested.'),
+    approve: t('Transfer approved.'),
+    dispatch: t('Transfer dispatched.'),
+    receive: t('Transfer received.'),
+    cancel: t('Transfer cancelled.'),
   }
 
   const actionMutation = useMutation({
@@ -80,7 +81,7 @@ export function StockTransfersPage() {
     },
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['stock-transfers'] })
-      useToastStore.getState().show(ACTION_MESSAGES[variables.action] ?? 'Stock transfer updated.', 'success')
+      useToastStore.getState().show(ACTION_MESSAGES[variables.action] ?? t('Stock transfer updated.'), 'success')
     },
   })
 
@@ -88,10 +89,10 @@ export function StockTransfersPage() {
     <Box>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ justifyContent: 'space-between', alignItems: { xs: 'stretch', sm: 'center' }, mb: 3 }}>
         <Typography variant="h5" sx={{ fontWeight: 800 }}>
-          Stock Transfers
+          {t("Stock Transfers")}
         </Typography>
         <Button variant="contained" startIcon={<Add />} onClick={() => setCreateOpen(true)}>
-          New transfer
+          {t("New transfer")}
         </Button>
       </Stack>
 
@@ -99,11 +100,11 @@ export function StockTransfersPage() {
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>Number</TableCell>
-              <TableCell>From</TableCell>
-              <TableCell>To</TableCell>
-              <TableCell>Status</TableCell>
-              <TableCell align="right">Action</TableCell>
+              <TableCell>{t("Number")}</TableCell>
+              <TableCell>{t("From")}</TableCell>
+              <TableCell>{t("To")}</TableCell>
+              <TableCell>{t("Status")}</TableCell>
+              <TableCell align="right">{t("Action")}</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -125,7 +126,7 @@ export function StockTransfersPage() {
                     )}
                     {!['received', 'cancelled', 'in_transit'].includes(t.status) && hasPermission('stock_transfers.manage') && (
                       <Button size="small" color="error" onClick={() => actionMutation.mutate({ id: t.id, action: 'cancel' })}>
-                        Cancel
+                        {t("Cancel")}
                       </Button>
                     )}
                   </TableCell>
@@ -137,18 +138,18 @@ export function StockTransfersPage() {
       </Paper>
 
       <Dialog open={createOpen} onClose={() => setCreateOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>New stock transfer</DialogTitle>
+        <DialogTitle>{t("New stock transfer")}</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ mt: 1 }}>
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-              <TextField select label="From branch" value={fromBranch} onChange={(e) => setFromBranch(Number(e.target.value))} fullWidth>
+              <TextField select label={t("From branch")} value={fromBranch} onChange={(e) => setFromBranch(Number(e.target.value))} fullWidth>
                 {branchesQuery.data?.map((b) => (
                   <MenuItem key={b.id} value={b.id}>
                     {b.name}
                   </MenuItem>
                 ))}
               </TextField>
-              <TextField select label="To branch" value={toBranch} onChange={(e) => setToBranch(Number(e.target.value))} fullWidth>
+              <TextField select label={t("To branch")} value={toBranch} onChange={(e) => setToBranch(Number(e.target.value))} fullWidth>
                 {branchesQuery.data?.map((b) => (
                   <MenuItem key={b.id} value={b.id} disabled={b.id === fromBranch}>
                     {b.name}
@@ -161,7 +162,7 @@ export function StockTransfersPage() {
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} key={i} sx={{ alignItems: { xs: 'stretch', sm: 'center' }, borderBottom: { xs: '1px solid', sm: 0 }, borderColor: 'divider', pb: { xs: 1.5, sm: 0 } }}>
                 <TextField
                   select
-                  label="Product"
+                  label={t("Product")}
                   size="small"
                   value={line.product_id || ''}
                   onChange={(e) => setLines((prev) => prev.map((l, idx) => (idx === i ? { ...l, product_id: Number(e.target.value) } : l)))}
@@ -174,7 +175,7 @@ export function StockTransfersPage() {
                   ))}
                 </TextField>
                 <TextField
-                  label="Qty"
+                  label={t("Qty")}
                   type="number"
                   size="small"
                   value={line.quantity}
@@ -187,19 +188,19 @@ export function StockTransfersPage() {
               </Stack>
             ))}
             <Button startIcon={<Add />} size="small" onClick={() => setLines((prev) => [...prev, { product_id: 0, quantity: 1 }])} sx={{ alignSelf: 'flex-start' }}>
-              Add product
+              {t("Add product")}
             </Button>
           </Stack>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={() => setCreateOpen(false)}>Cancel</Button>
+          <Button onClick={() => setCreateOpen(false)}>{t("Cancel")}</Button>
           <Button
             variant="contained"
             disabled={!fromBranch || !toBranch || lines.length === 0 || lines.some((l) => !l.product_id)}
             loading={createMutation.isPending}
             onClick={() => createMutation.mutate()}
           >
-            Create
+            {t("Create")}
           </Button>
         </DialogActions>
       </Dialog>

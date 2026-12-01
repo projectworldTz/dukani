@@ -40,6 +40,7 @@ import { butcheryApi } from '../../api/endpoints/butchery'
 import { formatQty, isWeighed } from '../../utils/quantity'
 import { expiryStatus, medicineSubtitle, pharmacyApi } from '../../api/endpoints/pharmacy'
 
+import { t } from '../../i18n'
 type Range = '7d' | '30d' | 'month'
 
 const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -73,7 +74,7 @@ function compact(n: number) {
 function Delta({ today, yesterday }: { today: number; yesterday: number }) {
   const font = 'clamp(12.5px, 0.95vw, 16px)'
   if (yesterday === 0) {
-    return <Typography sx={{ fontSize: font, color: 'text.secondary' }} noWrap>{today > 0 ? 'New today' : 'No sales yet today'}</Typography>
+    return <Typography sx={{ fontSize: font, color: 'text.secondary' }} noWrap>{today > 0 ? t("New today") : t("No sales yet today")}</Typography>
   }
   const pct = Math.round(((today - yesterday) / Math.abs(yesterday)) * 100)
   const up = pct >= 0
@@ -86,7 +87,7 @@ function Delta({ today, yesterday }: { today: number; yesterday: number }) {
         {pct}%
       </Typography>
       <Typography sx={{ fontSize: font, color: 'text.secondary' }} noWrap>
-        vs yesterday
+        {t("vs yesterday")}
       </Typography>
     </Stack>
   )
@@ -161,7 +162,7 @@ function StatCard({ tone, icon, label, value, unit, footer, loading }: { tone: k
   )
 }
 
-const PHONE_LABELS: Record<string, string> = { 'Start Sale': 'Sell', 'Add Product': 'Product', 'Add Customer': 'Customer', 'View Reports': 'Reports', Calculator: 'Calc', 'Add Medicine': 'Medicine', 'Check Expiry': 'Expiry', 'Price Board': 'Prices', 'Cut Carcass': 'Carcass' }
+const PHONE_LABELS: Record<string, string> = { [t('Start Sale')]: t('Sell'), [t('Add Product')]: t('Product'), [t('Add Customer')]: t('Customer'), [t('View Reports')]: t('Reports'), [t('Calculator')]: t('Calc'), [t('Add Medicine')]: t('Medicine'), [t('Check Expiry')]: t('Expiry'), [t('Price Board')]: t('Prices'), [t('Cut Carcass')]: t('Carcass') }
 
 interface QuickAction {
   label: string
@@ -213,7 +214,7 @@ function Panel({ icon, title, action, children, sx }: { icon: ReactNode; title: 
 function ViewAll({ to }: { to: string }) {
   return (
     <Button component={Link} to={to} endIcon={<ArrowForward />} sx={{ fontWeight: 600 }}>
-      View All
+      {t("View All")}
     </Button>
   )
 }
@@ -232,18 +233,18 @@ function paymentChipColors(name: string) {
   return PAYMENT_CHIP.mobile
 }
 const STATUS_CHIP: Record<string, { bg: string; fg: string; label: string }> = {
-  completed: { bg: '#DCFCE7', fg: '#15803D', label: 'Completed' },
-  held: { bg: '#FEF3C7', fg: '#B45309', label: 'On hold' },
-  refunded: { bg: '#FEE2E2', fg: '#B91C1C', label: 'Refunded' },
-  partially_refunded: { bg: '#FFEDD5', fg: '#C2410C', label: 'Part refunded' },
-  cancelled: { bg: '#F1F5F9', fg: '#475569', label: 'Cancelled' },
+  completed: { bg: '#DCFCE7', fg: '#15803D', label: t("Completed") },
+  held: { bg: '#FEF3C7', fg: '#B45309', label: t("On hold") },
+  refunded: { bg: '#FEE2E2', fg: '#B91C1C', label: t("Refunded") },
+  partially_refunded: { bg: '#FFEDD5', fg: '#C2410C', label: t("Part refunded") },
+  cancelled: { bg: '#F1F5F9', fg: '#475569', label: t("Cancelled") },
 }
 
 /** Compact payment labels so the Recent Sales table fits beside the chart. */
 function shortMethod(name: string) {
   const n = name.toLowerCase()
-  if (n.includes('bank')) return 'Bank'
-  if (n.includes('mobile')) return 'Mobile'
+  if (n.includes('bank')) return t('Bank')
+  if (n.includes('mobile')) return t('Mobile')
   return name
 }
 
@@ -329,34 +330,34 @@ export function DashboardPage() {
   const openCalculator = useCalculatorStore((s) => s.setOpen)
   const quickActions: QuickAction[] = isPharmacy
     ? [
-        { label: 'Dispense', icon: <LocalPharmacyRounded />, to: '/pos', color: '#0D9488', show: hasPermission('sales.create') },
-        { label: 'Add Medicine', icon: <MedicationRounded />, to: '/medicines?new=1', color: '#2563EB', show: hasPermission('products.manage') },
-        { label: 'Check Expiry', icon: <EventBusyRounded />, to: '/expiry', color: '#F59E0B', show: hasPermission('inventory.view') },
-        { label: 'Calculator', icon: <CalculateRounded />, onClick: () => openCalculator(true), color: '#16A34A', show: true },
+        { label: t("Dispense"), icon: <LocalPharmacyRounded />, to: '/pos', color: '#0D9488', show: hasPermission('sales.create') },
+        { label: t("Add Medicine"), icon: <MedicationRounded />, to: '/medicines?new=1', color: '#2563EB', show: hasPermission('products.manage') },
+        { label: t("Check Expiry"), icon: <EventBusyRounded />, to: '/expiry', color: '#F59E0B', show: hasPermission('inventory.view') },
+        { label: t("Calculator"), icon: <CalculateRounded />, onClick: () => openCalculator(true), color: '#16A34A', show: true },
       ].filter((a) => a.show)
     : isButchery
       ? [
-          { label: 'Start Sale', icon: <ShoppingCartRounded />, to: '/pos', color: '#BE123C', show: hasPermission('sales.create') },
-          { label: 'Price Board', icon: <PriceChangeRounded />, to: '/price-board', color: '#2563EB', show: hasPermission('products.manage') },
-          { label: 'Cut Carcass', icon: <ContentCutRounded />, to: '/carcass', color: '#F59E0B', show: hasPermission('inventory.adjust') },
-          { label: 'Calculator', icon: <CalculateRounded />, onClick: () => openCalculator(true), color: '#16A34A', show: true },
+          { label: t("Start Sale"), icon: <ShoppingCartRounded />, to: '/pos', color: '#BE123C', show: hasPermission('sales.create') },
+          { label: t("Price Board"), icon: <PriceChangeRounded />, to: '/price-board', color: '#2563EB', show: hasPermission('products.manage') },
+          { label: t("Cut Carcass"), icon: <ContentCutRounded />, to: '/carcass', color: '#F59E0B', show: hasPermission('inventory.adjust') },
+          { label: t("Calculator"), icon: <CalculateRounded />, onClick: () => openCalculator(true), color: '#16A34A', show: true },
         ].filter((a) => a.show)
     : [
-    { label: 'Start Sale', icon: <ShoppingCartRounded />, to: '/pos', color: '#2563EB', show: hasPermission('sales.create') },
-    { label: 'Add Product', icon: <CategoryRounded />, to: '/products?new=1', color: '#0D9488', show: hasPermission('products.manage') },
-    { label: 'Add Customer', icon: <GroupAddRounded />, to: '/customers?new=1', color: '#F59E0B', show: hasPermission('customers.manage') },
-    { label: 'View Reports', icon: <InsertChartRounded />, to: '/reports', color: '#7C3AED', show: canReports },
-    { label: 'Calculator', icon: <CalculateRounded />, onClick: () => openCalculator(true), color: '#16A34A', show: true },
+    { label: t("Start Sale"), icon: <ShoppingCartRounded />, to: '/pos', color: '#2563EB', show: hasPermission('sales.create') },
+    { label: t("Add Product"), icon: <CategoryRounded />, to: '/products?new=1', color: '#0D9488', show: hasPermission('products.manage') },
+    { label: t("Add Customer"), icon: <GroupAddRounded />, to: '/customers?new=1', color: '#F59E0B', show: hasPermission('customers.manage') },
+    { label: t("View Reports"), icon: <InsertChartRounded />, to: '/reports', color: '#7C3AED', show: canReports },
+    { label: t("Calculator"), icon: <CalculateRounded />, onClick: () => openCalculator(true), color: '#16A34A', show: true },
       ].filter((a) => a.show)
 
   return (
     <Box>
       <Box sx={{ mb: { xs: 2, sm: 3 } }}>
         <Typography sx={{ fontWeight: 800, fontSize: { xs: 22, sm: 34 }, letterSpacing: -0.5 }}>
-          {isPhone ? 'Hi' : 'Welcome back'}, {user?.name?.split(' ')[0]}! <span role="img" aria-label="wave">👋</span>
+          {isPhone ? t("Hi") : t("Welcome back")}, {user?.name?.split(' ')[0]}! <span role="img" aria-label={t("wave")}>👋</span>
         </Typography>
         <Typography color="text.secondary" sx={{ fontSize: { xs: 14, sm: 18 } }}>
-          {isPhone ? new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }) : "Here's what's happening in your business today."}
+          {isPhone ? new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }) : t("Here's what's happening in your business today.")}
         </Typography>
       </Box>
 
@@ -365,14 +366,14 @@ export function DashboardPage() {
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' }, gap: { xs: 1.25, md: 2 }, mb: { xs: 2, sm: 2.5 } }}>
           {canReports && (
             <>
-              <StatCard tone="blue" icon={<ShoppingCartRounded />} label="Today's Sales" loading={!summary} unit={currency} value={Math.round(summary?.period_revenue ?? 0).toLocaleString()} footer={<Delta today={summary?.period_revenue ?? 0} yesterday={y.revenue} />} />
+              <StatCard tone="blue" icon={<ShoppingCartRounded />} label={t("Today's Sales")} loading={!summary} unit={currency} value={Math.round(summary?.period_revenue ?? 0).toLocaleString()} footer={<Delta today={summary?.period_revenue ?? 0} yesterday={y.revenue} />} />
               {isButchery && (
-                <StatCard tone="green" icon={<ScaleRounded />} label="Sold Today" loading={!butcheryQuery.data} unit={undefined} value={`${(butcheryQuery.data?.sold_kg_today ?? 0).toLocaleString(undefined, { maximumFractionDigits: 1 })} kg`} footer={<Typography sx={{ fontSize: 'clamp(12.5px, 0.95vw, 16px)', color: 'text.secondary' }} noWrap>{(summary?.period_transactions_count ?? 0).toLocaleString()} sales today</Typography>} />
+                <StatCard tone="green" icon={<ScaleRounded />} label={t("Sold Today")} loading={!butcheryQuery.data} unit={undefined} value={`${(butcheryQuery.data?.sold_kg_today ?? 0).toLocaleString(undefined, { maximumFractionDigits: 1 })} kg`} footer={<Typography sx={{ fontSize: 'clamp(12.5px, 0.95vw, 16px)', color: 'text.secondary' }} noWrap>{(summary?.period_transactions_count ?? 0).toLocaleString()} {t("sales today")}</Typography>} />
               )}
               {!isPharmacy && !isButchery && (
-                <StatCard tone="green" icon={<ViewInArRounded />} label="Total Orders" loading={!summary} value={(summary?.period_transactions_count ?? 0).toLocaleString()} footer={<Delta today={summary?.period_transactions_count ?? 0} yesterday={y.orders ?? 0} />} />
+                <StatCard tone="green" icon={<ViewInArRounded />} label={t("Total Orders")} loading={!summary} value={(summary?.period_transactions_count ?? 0).toLocaleString()} footer={<Delta today={summary?.period_transactions_count ?? 0} yesterday={y.orders ?? 0} />} />
               )}
-              <StatCard tone={isPharmacy ? 'green' : 'orange'} icon={<MonetizationOnRounded />} label="Profit Today" loading={!summary} unit={currency} value={Math.round(summary?.period_profit ?? 0).toLocaleString()} footer={<Delta today={summary?.period_profit ?? 0} yesterday={y.profit} />} />
+              <StatCard tone={isPharmacy ? 'green' : 'orange'} icon={<MonetizationOnRounded />} label={t("Profit Today")} loading={!summary} unit={currency} value={Math.round(summary?.period_profit ?? 0).toLocaleString()} footer={<Delta today={summary?.period_profit ?? 0} yesterday={y.profit} />} />
             </>
           )}
           {canSeeExpiry && (
@@ -380,25 +381,25 @@ export function DashboardPage() {
               <StatCard
                 tone="orange"
                 icon={<HourglassBottomRounded />}
-                label="Expiring Soon"
+                label={t("Expiring Soon")}
                 loading={!ps}
                 value={String(ps?.expiring_90_batches ?? 0)}
                 unit={undefined}
                 footer={
                   <ButtonBase component={Link} to="/expiry" sx={{ color: 'primary.main', fontWeight: 600, fontSize: 'clamp(12.5px, 0.95vw, 16px)', gap: 0.5, whiteSpace: 'nowrap' }}>
-                    Batches in 90 days <ArrowForward sx={{ fontSize: 16 }} />
+                    {t("Batches in 90 days")} <ArrowForward sx={{ fontSize: 16 }} />
                   </ButtonBase>
                 }
               />
               <StatCard
                 tone="purple"
                 icon={<EventBusyRounded />}
-                label="Expired Stock"
+                label={t("Expired Stock")}
                 loading={!ps}
                 value={`${ps?.expired_units ?? 0}`}
                 footer={
                   <ButtonBase component={Link} to="/expiry" sx={{ color: (ps?.expired_units ?? 0) > 0 ? 'error.main' : 'primary.main', fontWeight: 600, fontSize: 'clamp(12.5px, 0.95vw, 16px)', gap: 0.5, whiteSpace: 'nowrap' }}>
-                    {(ps?.expired_units ?? 0) > 0 ? 'Remove now' : 'All in date'} <ArrowForward sx={{ fontSize: 16 }} />
+                    {(ps?.expired_units ?? 0) > 0 ? t("Remove now") : t("All in date")} <ArrowForward sx={{ fontSize: 16 }} />
                   </ButtonBase>
                 }
               />
@@ -408,12 +409,12 @@ export function DashboardPage() {
             <StatCard
               tone="purple"
               icon={<WidgetsRounded />}
-              label="Low Stock Items"
+              label={t("Low Stock Items")}
               loading={!lowQuery.data || !outQuery.data}
               value={String(lowCount)}
               footer={
                 <ButtonBase component={Link} to="/products?stock=low" sx={{ color: 'primary.main', fontWeight: 600, fontSize: 'clamp(12.5px, 0.95vw, 16px)', gap: 0.5, whiteSpace: 'nowrap' }}>
-                  View Details <ArrowForward sx={{ fontSize: 16 }} />
+                  {t("View Details")} <ArrowForward sx={{ fontSize: 16 }} />
                 </ButtonBase>
               }
             />
@@ -429,7 +430,7 @@ export function DashboardPage() {
           {canReports && (
             <Panel
               icon={<BarChartRounded sx={{ color: 'primary.main', fontSize: 30 }} />}
-              title="Sales Overview"
+              title={t("Sales Overview")}
               action={
                 <ToggleButtonGroup
                   exclusive
@@ -439,9 +440,9 @@ export function DashboardPage() {
                   fullWidth={isPhone}
                   sx={{ '& .MuiToggleButton-root': { textTransform: 'none', fontWeight: 600, px: { xs: 1, sm: 1.75 }, borderColor: 'divider' }, '& .MuiToggleButton-root.Mui-selected': { bgcolor: 'primary.main', color: '#FFFFFF', '&:hover': { bgcolor: 'primary.dark' } } }}
                 >
-                  <ToggleButton value="7d">7 Days</ToggleButton>
-                  <ToggleButton value="30d">30 Days</ToggleButton>
-                  <ToggleButton value="month">This Month</ToggleButton>
+                  <ToggleButton value="7d">{t("7 Days")}</ToggleButton>
+                  <ToggleButton value="30d">{t("30 Days")}</ToggleButton>
+                  <ToggleButton value="month">{t("This Month")}</ToggleButton>
                 </ToggleButtonGroup>
               }
             >
@@ -450,7 +451,7 @@ export function DashboardPage() {
               ) : (
                 <Box sx={{ position: 'relative' }}>
                   <Chip
-                    label={`Today: ${money(chartValues[chartValues.length - 1] ?? 0)}`}
+                    label={t('Today: {amount}', { amount: money(chartValues[chartValues.length - 1] ?? 0) })}
                     sx={{ position: 'absolute', right: 8, top: 0, zIndex: 1, bgcolor: 'primary.main', color: '#fff', fontWeight: 700 }}
                   />
                   <LineChart
@@ -459,7 +460,7 @@ export function DashboardPage() {
                     grid={{ horizontal: true, vertical: true }}
                     xAxis={[{ scaleType: 'point', data: chartLabels, tickLabelStyle: { fontSize: isPhone ? 11 : 13 } }]}
                     yAxis={[{ valueFormatter: (v: number) => compact(v), width: isPhone ? 38 : 48, tickLabelStyle: { fontSize: isPhone ? 11 : 13 } }]}
-                    series={[{ data: chartValues, area: true, color: theme.palette.primary.main, curve: 'linear', showMark: range === '7d', valueFormatter: (v) => money(v ?? 0), label: 'Sales' }]}
+                    series={[{ data: chartValues, area: true, color: theme.palette.primary.main, curve: 'linear', showMark: range === '7d', valueFormatter: (v) => money(v ?? 0), label: t("Sales") }]}
                     hideLegend
                     sx={{
                       '& .MuiLineChart-area': { fillOpacity: 0.12 },
@@ -470,7 +471,7 @@ export function DashboardPage() {
                   />
                   {chartValues.every((v) => v === 0) && (
                     <Typography color="text.secondary" sx={{ textAlign: 'center', mt: -1 }}>
-                      No sales in this period yet — they will appear here as you sell.
+                      {t("No sales in this period yet — they will appear here as you sell.")}
                     </Typography>
                   )}
                 </Box>
@@ -479,7 +480,7 @@ export function DashboardPage() {
           )}
 
           {canSeeSales && (
-            <Panel icon={<ReceiptLongOutlined sx={{ fontSize: 28 }} />} title={canReports ? 'Recent Sales' : 'My Recent Sales'} action={<ViewAll to="/sales" />} sx={{ p: 0, '& > :first-of-type': { px: 2.5, pt: 2.5 } }}>
+            <Panel icon={<ReceiptLongOutlined sx={{ fontSize: 28 }} />} title={canReports ? t("Recent Sales") : t("My Recent Sales")} action={<ViewAll to="/sales" />} sx={{ p: 0, '& > :first-of-type': { px: 2.5, pt: 2.5 } }}>
               {recentQuery.isLoading ? (
                 <Box sx={{ px: 2.5 }}>
                   {Array.from({ length: 5 }).map((_, i) => (
@@ -488,9 +489,9 @@ export function DashboardPage() {
                 </Box>
               ) : recentSales.length === 0 ? (
                 <Box sx={{ py: 6, textAlign: 'center', px: 2 }}>
-                  <Typography sx={{ fontWeight: 600 }}>No sales yet</Typography>
+                  <Typography sx={{ fontWeight: 600 }}>{t("No sales yet")}</Typography>
                   <Typography variant="body2" color="text.secondary">
-                    Completed sales will show up here.
+                    {t("Completed sales will show up here.")}
                   </Typography>
                 </Box>
               ) : (
@@ -506,7 +507,7 @@ export function DashboardPage() {
                         </Box>
                         <Box sx={{ flexGrow: 1, minWidth: 0 }}>
                           <Typography sx={{ fontWeight: 700, fontSize: 14.5 }} noWrap>
-                            Sale #{shortReceipt(s.receipt_number)}
+                            {t("Sale #")}{shortReceipt(s.receipt_number)}
                           </Typography>
                           <Typography variant="caption" color="text.secondary" noWrap component="div">
                             {when.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -535,15 +536,15 @@ export function DashboardPage() {
                     <thead>
                       <tr>
                         <th>#</th>
-                        <th>Time</th>
-                        <th>Amount</th>
-                        <th>Payment</th>
-                        <th>Status</th>
+                        <th>{t("Time")}</th>
+                        <th>{t("Amount")}</th>
+                        <th>{t("Payment")}</th>
+                        <th>{t("Status")}</th>
                       </tr>
                     </thead>
                     <tbody>
                       {recentSales.map((s) => {
-                        const method = s.payments?.[0]?.payment_method ?? (s.status === 'held' ? '—' : 'Credit')
+                        const method = s.payments?.[0]?.payment_method ?? (s.status === 'held' ? '—' : t('Credit'))
                         const status = STATUS_CHIP[s.status] ?? { bg: '#F1F5F9', fg: '#475569', label: s.status }
                         const when = new Date(s.completed_at ?? s.created_at)
                         return (
@@ -551,7 +552,7 @@ export function DashboardPage() {
                             <td style={{ fontWeight: 600 }}>#{shortReceipt(s.receipt_number)}</td>
                             <td>{isoDay(when) === isoDay(new Date()) ? when.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : when.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</td>
                             <td style={{ fontWeight: 600 }}>{money(Number(s.grand_total))}</td>
-                            <td>{method === '—' ? '—' : <SoftChip label={(s.payments?.length ?? 0) > 1 ? 'Split' : shortMethod(method)} {...paymentChipColors(method)} />}</td>
+                            <td>{method === '—' ? '—' : <SoftChip label={(s.payments?.length ?? 0) > 1 ? t("Split") : shortMethod(method)} {...paymentChipColors(method)} />}</td>
                             <td>
                               <SoftChip label={status.label} bg={status.bg} fg={status.fg} />
                             </td>
@@ -571,7 +572,7 @@ export function DashboardPage() {
       {/* Quick actions + stock alerts */}
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: (isPharmacy ? canSeeExpiry : canSeeStock) && quickActions.length > 0 ? 'minmax(0, 1.3fr) minmax(0, 1fr)' : 'minmax(0, 1fr)' }, gap: 2 }}>
         {quickActions.length > 0 && (
-          <Panel icon={<BoltRounded sx={{ color: '#F59E0B', fontSize: 30 }} />} title="Quick Actions" sx={{ display: { xs: 'none', sm: 'flex' } }}>
+          <Panel icon={<BoltRounded sx={{ color: '#F59E0B', fontSize: 30 }} />} title={t("Quick Actions")} sx={{ display: { xs: 'none', sm: 'flex' } }}>
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: `repeat(${quickActions.length}, minmax(0, 1fr))` }, gap: 'clamp(8px, 0.9vw, 14px)' }}>
               {quickActions.map((a) => (
                 <ButtonBase
@@ -610,21 +611,21 @@ export function DashboardPage() {
         )}
 
         {canSeeExpiry && (
-          <Panel icon={<WarningAmberRounded sx={{ color: 'error.main', fontSize: 30 }} />} title="Expiry Alert" action={<ViewAll to="/expiry" />}>
+          <Panel icon={<WarningAmberRounded sx={{ color: 'error.main', fontSize: 30 }} />} title={t("Expiry Alert")} action={<ViewAll to="/expiry" />}>
             {!expiredRowsQuery.data || !expiringRowsQuery.data ? (
               <Skeleton variant="rounded" height={90} />
             ) : expiryAlerts.length === 0 ? (
               <Box sx={{ py: 3, textAlign: 'center' }}>
-                <Typography sx={{ fontWeight: 600 }}>Everything is in date 👍</Typography>
+                <Typography sx={{ fontWeight: 600 }}>{t("Everything is in date 👍")}</Typography>
                 <Typography variant="body2" color="text.secondary">
-                  No medicine expires in the next 90 days.
+                  {t("No medicine expires in the next 90 days.")}
                 </Typography>
               </Box>
             ) : (
               <Stack divider={<Box sx={{ borderTop: '1px solid', borderColor: 'divider' }} />}>
                 {expiryAlerts.map((row) => {
                   const st = expiryStatus(row.expiry_date)
-                  const name = row.product?.name ?? 'Medicine'
+                  const name = row.product?.name ?? t('Medicine')
                   const colors = tileColors(name)
                   return (
                     <Stack key={row.id} direction="row" spacing={2} sx={{ alignItems: 'center', py: 1.25 }}>
@@ -636,14 +637,14 @@ export function DashboardPage() {
                           {name}
                         </Typography>
                         <Typography variant="caption" color="text.secondary" noWrap component="div">
-                          {[row.product ? medicineSubtitle(row.product) : '', `Batch ${row.batch_number}`].filter(Boolean).join(' · ')}
+                          {[row.product ? medicineSubtitle(row.product) : '', t('Batch {batch}', { batch: row.batch_number })].filter(Boolean).join(' · ')}
                         </Typography>
                         <Typography sx={{ color: st.color === 'success' ? 'text.secondary' : `${st.color}.main`, fontWeight: 600, fontSize: 13.5 }} noWrap>
-                          {row.is_expired ? `Expired · ${row.quantity_remaining} units` : `${st.label} · ${row.quantity_remaining} units`}
+                          {row.is_expired ? t('Expired · {n} units', { n: row.quantity_remaining }) : t('{label} · {n} units', { label: st.label, n: row.quantity_remaining })}
                         </Typography>
                       </Box>
                       <Button variant={row.is_expired ? 'contained' : 'outlined'} color={row.is_expired ? 'error' : 'primary'} onClick={() => navigate('/expiry')} sx={{ px: 2, fontWeight: 700, flexShrink: 0 }}>
-                        {row.is_expired ? 'Remove' : 'View'}
+                        {row.is_expired ? t("Remove") : t("View")}
                       </Button>
                     </Stack>
                   )
@@ -654,14 +655,14 @@ export function DashboardPage() {
         )}
 
         {canSeeStock && !isPharmacy && (
-          <Panel icon={<WarningAmberRounded sx={{ color: 'error.main', fontSize: 30 }} />} title="Stock Alert" action={<ViewAll to="/products?stock=low" />}>
+          <Panel icon={<WarningAmberRounded sx={{ color: 'error.main', fontSize: 30 }} />} title={t("Stock Alert")} action={<ViewAll to="/products?stock=low" />}>
             {!lowQuery.data || !outQuery.data ? (
               <Skeleton variant="rounded" height={90} />
             ) : alerts.length === 0 ? (
               <Box sx={{ py: 3, textAlign: 'center' }}>
-                <Typography sx={{ fontWeight: 600 }}>All stocked up 👍</Typography>
+                <Typography sx={{ fontWeight: 600 }}>{t("All stocked up 👍")}</Typography>
                 <Typography variant="body2" color="text.secondary">
-                  No products are running low right now.
+                  {t("No products are running low right now.")}
                 </Typography>
               </Box>
             ) : (
@@ -683,11 +684,11 @@ export function DashboardPage() {
                         <Typography sx={{ fontWeight: 700, fontSize: 16 }} noWrap>
                           {p.name}
                         </Typography>
-                        <Typography sx={{ color: 'error.main', fontWeight: 600, fontSize: 14.5 }}>{qty <= 0 ? 'Out of stock' : `Only ${left} left in stock`}</Typography>
+                        <Typography sx={{ color: 'error.main', fontWeight: 600, fontSize: 14.5 }}>{qty <= 0 ? t("Out of stock") : t('Only {n} left in stock', { n: left })}</Typography>
                       </Box>
                       {hasPermission('inventory.adjust') && (
                         <Button variant="contained" color="error" onClick={() => navigate(`/products?stock=${qty <= 0 ? 'out' : 'low'}&restock=${p.id}`)} sx={{ px: 2.5, fontWeight: 700, flexShrink: 0 }}>
-                          Restock
+                          {t("Restock")}
                         </Button>
                       )}
                     </Stack>

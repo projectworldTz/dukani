@@ -10,27 +10,28 @@ import { authApi } from '../../api/endpoints/auth'
 import { BUSINESS_CATEGORIES } from '../../constants/businessCategories'
 import { useAuthStore } from '../../stores/authStore'
 
+import { t } from '../../i18n'
 const schema = z
   .object({
-    business_name: z.string().min(2, 'Business name is required'),
-    owner_name: z.string().min(2, 'Your name is required'),
+    business_name: z.string().min(2, t('Business name is required')),
+    owner_name: z.string().min(2, t('Your name is required')),
     email: z.string().email(),
-    phone: z.string().trim().refine((v) => v.replace(/\D/g, '').length >= 9, 'Enter your phone number so we can help you get started'),
-    password: z.string().min(8, 'At least 8 characters'),
+    phone: z.string().trim().refine((v) => v.replace(/\D/g, '').length >= 9, t('Enter your phone number so we can help you get started')),
+    password: z.string().min(8, t('At least 8 characters')),
     password_confirmation: z.string(),
   })
   .refine((data) => data.password === data.password_confirmation, {
-    message: 'Passwords do not match',
+    message: t("Passwords do not match"),
     path: ['password_confirmation'],
   })
 
 type FormValues = z.infer<typeof schema>
 
 const HIGHLIGHTS = [
-  { icon: <StorefrontRounded fontSize="small" />, text: 'Built for any business — retail, pharmacy, restaurant, and more' },
-  { icon: <GroupsRounded fontSize="small" />, text: 'Invite staff with role-based access from day one' },
-  { icon: <ReceiptLongRounded fontSize="small" />, text: 'Professional receipts and quotations, ready to print' },
-  { icon: <SecurityRounded fontSize="small" />, text: 'Your data stays isolated to your business, always' },
+  { icon: <StorefrontRounded fontSize="small" />, text: t("Built for any business — retail, pharmacy, restaurant, and more") },
+  { icon: <GroupsRounded fontSize="small" />, text: t("Invite staff with role-based access from day one") },
+  { icon: <ReceiptLongRounded fontSize="small" />, text: t("Professional receipts and quotations, ready to print") },
+  { icon: <SecurityRounded fontSize="small" />, text: t("Your data stays isolated to your business, always") },
 ]
 
 export function RegisterPage() {
@@ -134,15 +135,15 @@ export function RegisterPage() {
                 <StorefrontRounded sx={{ color: '#0B1A3A', fontSize: 22 }} />
               </Box>
               <Typography variant="h6" sx={{ fontWeight: 800, letterSpacing: 0.3 }}>
-                Dukani
+                {t("Dukani")}
               </Typography>
             </Box>
 
             <Typography variant="h4" sx={{ fontWeight: 800, lineHeight: 1.25, mb: 1.5 }}>
-              Start selling in minutes.
+              {t("Start selling in minutes.")}
             </Typography>
             <Typography variant="body2" sx={{ color: 'rgba(219, 234, 254, 0.8)' }}>
-              Create your business account and get a fully working POS, inventory, and reporting system instantly.
+              {t("Create your business account and get a fully working POS, inventory, and reporting system instantly.")}
             </Typography>
           </Box>
 
@@ -187,29 +188,29 @@ export function RegisterPage() {
         >
           <Box sx={{ maxWidth: 400, width: '100%', mx: 'auto' }}>
             <Typography variant="h5" sx={{ fontWeight: 800, mb: 0.5 }}>
-              Create your business
+              {t("Create your business")}
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-              You'll be signed in as the Business Owner.
+              {t("You'll be signed in as the Business Owner.")}
             </Typography>
 
             {mutation.isError && (
               <Alert severity="error" sx={{ mb: 2 }}>
-                {(mutation.error as any)?.response?.data?.message ?? 'Registration failed. Check the fields below.'}
+                {(mutation.error as any)?.response?.data?.message ?? t("Registration failed. Check the fields below.")}
               </Alert>
             )}
 
             <form onSubmit={handleSubmit((data) => mutation.mutate(data))}>
               <Stack spacing={2}>
                 <TextField
-                  label="Business name"
+                  label={t("Business name")}
                   fullWidth
                   {...register('business_name')}
                   error={!!errors.business_name}
                   helperText={errors.business_name?.message}
                 />
-                <TextField select label="Business type" value={category} onChange={(e) => setCategory(e.target.value)} fullWidth>
-                  <MenuItem value="">Prefer not to say</MenuItem>
+                <TextField select label={t("Business type")} value={category} onChange={(e) => setCategory(e.target.value)} fullWidth>
+                  <MenuItem value="">{t("Prefer not to say")}</MenuItem>
                   {BUSINESS_CATEGORIES.map((c) => (
                     <MenuItem key={c.value} value={c.value}>
                       {c.label}
@@ -218,33 +219,31 @@ export function RegisterPage() {
                 </TextField>
                 {category === 'Pharmacy & Health' && (
                   <Alert severity="success" icon={false} sx={{ bgcolor: '#F0FDFA', border: '1px solid #99F6E4' }}>
-                    <strong>You'll get Dukani Pharmacy</strong> — built for medicines: batch &amp; expiry tracking (sells nearest expiry first), prescription records,
-                    dosage labels on receipts and a controlled drugs register.
+                    <strong>{t("You'll get Dukani Pharmacy")}</strong> {t("— built for medicines: batch & expiry tracking (sells nearest expiry first), prescription records, dosage labels on receipts and a controlled drugs register.")}
                   </Alert>
                 )}
                 {category === 'Butchery & Fresh Foods' && (
                   <Alert severity="success" icon={false} sx={{ bgcolor: '#FFF1F2', border: '1px solid #FECDD3' }}>
-                    <strong>You'll get Dukani Butchery</strong> — sell by weight (kg) or by amount, a daily price board, carcass cutting with
-                    yield and real cost per kg, and waste tracking.
+                    <strong>{t("You'll get Dukani Butchery")}</strong> {t("— sell by weight (kg) or by amount, a daily price board, carcass cutting with yield and real cost per kg, and waste tracking.")}
                   </Alert>
                 )}
                 {category === 'Other' && (
                   <TextField
-                    label="Tell us what kind of business"
+                    label={t("Tell us what kind of business")}
                     value={customCategory}
                     onChange={(e) => setCustomCategory(e.target.value)}
                     fullWidth
                   />
                 )}
                 <TextField
-                  label="Your name"
+                  label={t("Your name")}
                   fullWidth
                   {...register('owner_name')}
                   error={!!errors.owner_name}
                   helperText={errors.owner_name?.message}
                 />
                 <TextField
-                  label="Email"
+                  label={t("Email")}
                   type="email"
                   fullWidth
                   {...register('email')}
@@ -252,17 +251,17 @@ export function RegisterPage() {
                   helperText={errors.email?.message}
                 />
                 <TextField
-                  label="Phone number"
+                  label={t("Phone number")}
                   type="tel"
                   placeholder="0712 345 678"
                   fullWidth
                   {...register('phone')}
                   error={!!errors.phone}
-                  helperText={errors.phone?.message ?? 'We will call to help you set up during your free trial.'}
+                  helperText={errors.phone?.message ?? t("We will call to help you set up during your free trial.")}
                   slotProps={{ htmlInput: { inputMode: 'tel', autoComplete: 'tel' } }}
                 />
                 <TextField
-                  label="Password"
+                  label={t("Password")}
                   type="password"
                   fullWidth
                   {...register('password')}
@@ -270,7 +269,7 @@ export function RegisterPage() {
                   helperText={errors.password?.message}
                 />
                 <TextField
-                  label="Confirm password"
+                  label={t("Confirm password")}
                   type="password"
                   fullWidth
                   {...register('password_confirmation')}
@@ -292,18 +291,18 @@ export function RegisterPage() {
                     '&:hover': { background: 'linear-gradient(135deg, #1D4ED8 0%, #2563EB 100%)' },
                   }}
                 >
-                  Create business
+                  {t("Create business")}
                 </Button>
                 <Typography variant="caption" color="text.secondary" sx={{ textAlign: 'center' }}>
-                  Free for 14 days — no payment needed to start.
+                  {t("Free for 14 days — no payment needed to start.")}
                 </Typography>
               </Stack>
             </form>
 
             <Typography variant="body2" sx={{ mt: 3, textAlign: 'center' }} color="text.secondary">
-              Already have an account?{' '}
+              {t("Already have an account?")}{' '}
               <Link to="/login" style={{ color: '#2563EB', fontWeight: 600, textDecoration: 'none' }}>
-                Sign in
+                {t("Sign in")}
               </Link>
             </Typography>
           </Box>

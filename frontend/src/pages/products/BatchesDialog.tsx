@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { expiryStatus, medicineSubtitle, pharmacyApi } from '../../api/endpoints/pharmacy'
 import type { Product } from '../../types'
 
+import { t } from '../../i18n'
 /** Every batch of a medicine on the shelf, nearest expiry first — the order they will be sold in. */
 export function BatchesDialog({ product, branchId, onClose }: { product: Product | null; branchId: number | null; onClose: () => void }) {
   const query = useQuery({
@@ -17,7 +18,7 @@ export function BatchesDialog({ product, branchId, onClose }: { product: Product
   return (
     <Dialog open={!!product} onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle sx={{ fontWeight: 800 }}>
-        Batches & expiry dates
+        {t("Batches & expiry dates")}
         <Typography variant="body2" color="text.secondary">
           {product?.name}
           {product && medicineSubtitle(product) ? ` · ${medicineSubtitle(product)}` : ''}
@@ -25,12 +26,12 @@ export function BatchesDialog({ product, branchId, onClose }: { product: Product
       </DialogTitle>
       <DialogContent dividers>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-          Sales always take from the batch that expires first. Expired batches can't be sold — remove them from stock.
+          {t("Sales always take from the batch that expires first. Expired batches can't be sold — remove them from stock.")}
         </Typography>
         {query.isLoading && <Skeleton variant="rounded" height={120} />}
         {query.isSuccess && batches.length === 0 && untracked === 0 && (
           <Typography color="text.secondary" sx={{ py: 3, textAlign: 'center' }}>
-            No stock on the shelf. Use “Receive” to add a batch.
+            {t("No stock on the shelf. Use “Receive” to add a batch.")}
           </Typography>
         )}
         <Stack spacing={1}>
@@ -45,12 +46,12 @@ export function BatchesDialog({ product, branchId, onClose }: { product: Product
               >
                 <Box sx={{ minWidth: 0, flexGrow: 1 }}>
                   <Typography component="div" sx={{ fontWeight: 700 }}>
-                    Batch {b.batch_number}
-                    {i === 0 && !b.is_expired && <Chip label="Sells next" size="small" color="primary" sx={{ ml: 1, height: 20, fontSize: 11 }} />}
+                    {t("Batch")} {b.batch_number}
+                    {i === 0 && !b.is_expired && <Chip label={t("Sells next")} size="small" color="primary" sx={{ ml: 1, height: 20, fontSize: 11 }} />}
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
-                    Received {b.quantity_received}
-                    {b.manufactured_at ? ` · made ${new Date(b.manufactured_at).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}` : ''}
+                    {t("Received")} {b.quantity_received}
+                    {b.manufactured_at ? t(' · made {date}', { date: new Date(b.manufactured_at).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) }) : ''}
                   </Typography>
                 </Box>
                 <Chip label={status.label} size="small" color={status.color} variant={status.color === 'success' ? 'outlined' : 'filled'} />
@@ -60,13 +61,13 @@ export function BatchesDialog({ product, branchId, onClose }: { product: Product
           })}
           {untracked > 0 && (
             <Alert severity="info">
-              {untracked} unit(s) were in stock before batch tracking started. They will be sold after the batches above.
+              {untracked} {t("unit(s) were in stock before batch tracking started. They will be sold after the batches above.")}
             </Alert>
           )}
         </Stack>
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose}>Close</Button>
+        <Button onClick={onClose}>{t("Close")}</Button>
       </DialogActions>
     </Dialog>
   )

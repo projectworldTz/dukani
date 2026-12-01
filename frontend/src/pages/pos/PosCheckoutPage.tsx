@@ -60,6 +60,7 @@ import { medicineSubtitle } from '../../api/endpoints/pharmacy'
 import { AssignmentOutlined, MedicationRounded } from '@mui/icons-material'
 import type { Prescription } from '../../types'
 
+import { t } from '../../i18n'
 /** A held sale's items, reshaped into cart lines (prices are locked to the held snapshot). */
 function heldSaleToCart(sale: Sale): CartLine[] {
   return (sale.items ?? []).map((item) => ({
@@ -144,16 +145,16 @@ function ProductTile({ product, currency, disabled, inCart, onAdd }: { product: 
         <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'baseline', mt: 'auto', gap: 0.5 }}>
           <Typography sx={{ fontWeight: 800, color: 'primary.main', fontSize: 15 }} noWrap>
             {currency} {money(Number(product.selling_price))}
-            {isWeighed(product) && <Box component="span" sx={{ fontSize: 12, fontWeight: 600 }}>/kg</Box>}
+            {isWeighed(product) && <Box component="span" sx={{ fontSize: 12, fontWeight: 600 }}>{t("/kg")}</Box>}
           </Typography>
           <Typography variant="caption" sx={{ color: soldOut ? 'error.main' : stock <= product.reorder_level ? 'warning.dark' : 'text.secondary', fontWeight: 600, whiteSpace: 'nowrap' }}>
-            {soldOut ? ((product.expired_stock ?? 0) > 0 ? 'Expired' : 'Sold out') : `${formatQty(stock, isWeighed(product))} left`}
+            {soldOut ? ((product.expired_stock ?? 0) > 0 ? t("Expired") : t("Sold out")) : t('{qty} left', { qty: formatQty(stock, isWeighed(product)) })}
           </Typography>
         </Stack>
       </Box>
       {product.requires_prescription && (
         <Box sx={{ position: 'absolute', top: 6, left: 6, px: 0.75, height: 22, borderRadius: 1, bgcolor: product.is_controlled ? 'error.main' : 'primary.main', color: '#fff', fontWeight: 800, fontSize: 11.5, display: 'flex', alignItems: 'center' }}>
-          {product.is_controlled ? 'Rx · CD' : 'Rx'}
+          {product.is_controlled ? t("Rx · CD") : t("Rx")}
         </Box>
       )}
       {inCart > 0 && (
@@ -249,7 +250,7 @@ function CheckoutScreen({ branchId, shiftId }: { branchId: number; shiftId: numb
       setQuery('')
       inputRef.current?.focus()
     },
-    onError: (_, code) => setScanError(`No product found for “${code}”. Check the code or search by name.`),
+    onError: (_, code) => setScanError(t('No product found for “{code}”. Check the code or search by name.', { code })),
     meta: { suppressErrorToast: true },
   })
 
@@ -300,7 +301,7 @@ function CheckoutScreen({ branchId, shiftId }: { branchId: number; shiftId: numb
       queryClient.invalidateQueries({ queryKey: ['sales', 'held'] })
       inputRef.current?.focus()
     },
-    meta: { successMessage: 'Sale put on hold. Find it under “Held sales”.' },
+    meta: { successMessage: t("Sale put on hold. Find it under “Held sales”.") },
   })
 
   // The F4 shortcut always calls the latest startCharge (which depends on the cart/prescription).
@@ -364,7 +365,7 @@ function CheckoutScreen({ branchId, shiftId }: { branchId: number; shiftId: numb
       const nextQuantity = (existing?.quantity ?? 0) + amount
       if (product.available_stock !== undefined && nextQuantity > sellableStock(product)) {
         const left = formatQty(sellableStock(product), isWeighed(product))
-        setScanError(`Only ${left} of ${product.name} can be sold${(product.expired_stock ?? 0) > 0 ? ` (${product.expired_stock} more are expired)` : ''}.`)
+        setScanError((product.expired_stock ?? 0) > 0 ? t('Only {n} of {name} can be sold ({expired} more are expired).', { n: left, name: product.name, expired: product.expired_stock }) : t('Only {n} of {name} can be sold.', { n: left, name: product.name }))
         return prev
       }
       if (existing) {
@@ -384,7 +385,7 @@ function CheckoutScreen({ branchId, shiftId }: { branchId: number; shiftId: numb
         if (line.product.id !== productId) return line
         const available = line.product.available_stock === undefined ? undefined : sellableStock(line.product)
         if (available !== undefined && quantity > available) {
-          setScanError(`Only ${available} ${line.product.name} left in stock.`)
+          setScanError(t('Only {n} {name} left in stock.', { n: available, name: line.product.name }))
           return { ...line, quantity: available }
         }
         return { ...line, quantity, discountAmount: Math.min(line.discountAmount, Number(line.product.selling_price) * quantity) }
@@ -433,7 +434,7 @@ function CheckoutScreen({ branchId, shiftId }: { branchId: number; shiftId: numb
   }
 
   function clearSale() {
-    if (cart.length === 0 || window.confirm('Remove all items from this sale?')) resetSale()
+    if (cart.length === 0 || window.confirm(t("Remove all items from this sale?"))) resetSale()
   }
 
   const lineGross = (l: CartLine) => linePrice(Number(l.product.selling_price), l.quantity, isWeighed(l.product))
@@ -482,12 +483,12 @@ function CheckoutScreen({ branchId, shiftId }: { branchId: number; shiftId: numb
       <Box sx={{ p: 2, pb: 1.5, borderBottom: '1px solid', borderColor: 'divider' }}>
         <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 1.25 }}>
           <Typography variant="h6" sx={{ fontWeight: 800 }}>
-            Current sale
+            {t("Current sale")}
           </Typography>
           <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
-            {locked && <Chip label="Held sale" size="small" color="warning" onDelete={resetSale} />}
+            {locked && <Chip label={t("Held sale")} size="small" color="warning" onDelete={resetSale} />}
             {!isDesktop && (
-              <IconButton aria-label="Close sale panel" onClick={() => setCartOpen(false)}>
+              <IconButton aria-label={t("Close sale panel")} onClick={() => setCartOpen(false)}>
                 <Close />
               </IconButton>
             )}
@@ -506,19 +507,19 @@ function CheckoutScreen({ branchId, shiftId }: { branchId: number; shiftId: numb
             {selectedCustomer ? <Person color="primary" /> : <PersonOutlined color="action" />}
             <Box sx={{ flexGrow: 1, minWidth: 0 }}>
               <Typography sx={{ fontWeight: 700, fontSize: 14 }} noWrap>
-                {selectedCustomer?.name ?? 'Walk-in customer'}
+                {selectedCustomer?.name ?? t("Walk-in customer")}
               </Typography>
               <Typography variant="caption" color="text.secondary" noWrap component="div">
                 {selectedCustomer
-                  ? [selectedCustomer.phone, selectedCustomer.loyalty_points > 0 ? `${selectedCustomer.loyalty_points} points` : null].filter(Boolean).join(' · ') || 'Saved customer'
-                  : 'Tap to add a customer (optional)'}
+                  ? [selectedCustomer.phone, selectedCustomer.loyalty_points > 0 ? t('{n} points', { n: selectedCustomer.loyalty_points }) : null].filter(Boolean).join(' · ') || t("Saved customer")
+                  : t("Tap to add a customer (optional)")}
               </Typography>
             </Box>
           </ButtonBase>
           {selectedCustomer && !locked && (
             <IconButton
               size="small"
-              aria-label="Remove customer"
+              aria-label={t("Remove customer")}
               onClick={() => {
                 setSelectedCustomer(null)
                 setRedeemPoints(0)
@@ -536,8 +537,8 @@ function CheckoutScreen({ branchId, shiftId }: { branchId: number; shiftId: numb
         {cart.length === 0 ? (
           <Box sx={{ py: 6, px: 3, textAlign: 'center', color: 'text.secondary' }}>
             <ShoppingCartOutlined sx={{ fontSize: 48, opacity: 0.4 }} />
-            <Typography sx={{ fontWeight: 700, mt: 1, color: 'text.primary' }}>No items yet</Typography>
-            <Typography variant="body2">{isPharmacy ? 'Tap a medicine or scan its barcode to add it here.' : 'Tap a product or scan a barcode to add it here.'}</Typography>
+            <Typography sx={{ fontWeight: 700, mt: 1, color: 'text.primary' }}>{t("No items yet")}</Typography>
+            <Typography variant="body2">{isPharmacy ? t("Tap a medicine or scan its barcode to add it here.") : t("Tap a product or scan a barcode to add it here.")}</Typography>
           </Box>
         ) : (
           cart.map((line) => {
@@ -549,10 +550,10 @@ function CheckoutScreen({ branchId, shiftId }: { branchId: number; shiftId: numb
                   <Box sx={{ flexGrow: 1, minWidth: 0, cursor: locked ? 'default' : 'pointer' }} onClick={() => !locked && setExpandedLine(expanded ? null : line.product.id)}>
                     <Typography sx={{ fontWeight: 700, fontSize: 14, lineHeight: 1.3 }}>{line.product.name}</Typography>
                     <Typography variant="caption" color="text.secondary">
-                      {currency} {money(Number(line.product.selling_price))} {isWeighed(line.product) ? 'per kg' : 'each'}
+                      {currency} {money(Number(line.product.selling_price))} {isWeighed(line.product) ? t('per kg') : 'each'}
                       {line.discountAmount > 0 && (
                         <Box component="span" sx={{ color: 'success.main', fontWeight: 600 }}>
-                          {' '}· −{money(line.discountAmount)} off
+                          {' '}· −{money(line.discountAmount)} {t("off")}
                         </Box>
                       )}
                     </Typography>
@@ -565,26 +566,26 @@ function CheckoutScreen({ branchId, shiftId }: { branchId: number; shiftId: numb
                       startIcon={<ScaleRounded />}
                       onClick={() => setWeighFor({ product: line.product, grams: line.quantity })}
                       sx={{ borderRadius: 5, fontWeight: 800, whiteSpace: 'nowrap', px: 1.5 }}
-                      aria-label={`Weight of ${line.product.name}`}
+                      aria-label={t('Weight of {name}', { name: line.product.name })}
                     >
-                      {gramsToKg(line.quantity)} kg
+                      {gramsToKg(line.quantity)} {t("kg")}
                     </Button>
                   ) : (
                   <Stack direction="row" sx={{ alignItems: 'center', border: '1px solid', borderColor: 'divider', borderRadius: 5, bgcolor: 'background.paper' }}>
-                    <IconButton size="small" aria-label={`One less ${line.product.name}`} disabled={locked} onClick={() => updateQuantity(line.product.id, line.quantity - 1)}>
+                    <IconButton size="small" aria-label={t('One less {name}', { name: line.product.name })} disabled={locked} onClick={() => updateQuantity(line.product.id, line.quantity - 1)}>
                       {line.quantity === 1 ? <DeleteOutlined fontSize="small" /> : <Remove fontSize="small" />}
                     </IconButton>
                     <Box
                       component="input"
                       type="number"
-                      aria-label={`Quantity of ${line.product.name}`}
+                      aria-label={t('Quantity of {name}', { name: line.product.name })}
                       value={line.quantity}
                       disabled={locked}
                       onFocus={(e: React.FocusEvent<HTMLInputElement>) => e.target.select()}
                       onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateQuantity(line.product.id, Math.max(0, Math.floor(Number(e.target.value))))}
                       sx={{ width: 36, border: 0, textAlign: 'center', fontWeight: 800, fontSize: 15, bgcolor: 'transparent', MozAppearance: 'textfield', '&::-webkit-inner-spin-button, &::-webkit-outer-spin-button': { WebkitAppearance: 'none', m: 0 }, '&:focus': { outline: 'none' } }}
                     />
-                    <IconButton size="small" aria-label={`One more ${line.product.name}`} disabled={locked} onClick={() => updateQuantity(line.product.id, line.quantity + 1)}>
+                    <IconButton size="small" aria-label={t('One more {name}', { name: line.product.name })} disabled={locked} onClick={() => updateQuantity(line.product.id, line.quantity + 1)}>
                       <Add fontSize="small" />
                     </IconButton>
                   </Stack>
@@ -598,7 +599,7 @@ function CheckoutScreen({ branchId, shiftId }: { branchId: number; shiftId: numb
                   >
                     <MedicationRounded sx={{ fontSize: 16, flexShrink: 0 }} />
                     <Typography variant="caption" sx={{ fontWeight: 600, textAlign: 'left' }} noWrap>
-                      {line.dosage || 'Add dosage instructions'}
+                      {line.dosage || t("Add dosage instructions")}
                     </Typography>
                   </ButtonBase>
                 )}
@@ -612,7 +613,7 @@ function CheckoutScreen({ branchId, shiftId }: { branchId: number; shiftId: numb
                     {canDiscount && (
                       <TextField
                         size="small"
-                        label="Discount on this item"
+                        label={t("Discount on this item")}
                         type="number"
                         value={line.discountAmount || ''}
                         onChange={(e) => updateDiscount(line.product.id, Number(e.target.value) || 0)}
@@ -621,7 +622,7 @@ function CheckoutScreen({ branchId, shiftId }: { branchId: number; shiftId: numb
                       />
                     )}
                     <Button color="error" startIcon={<DeleteOutlined />} onClick={() => updateQuantity(line.product.id, 0)} sx={{ whiteSpace: 'nowrap' }}>
-                      Remove
+                      {t("Remove")}
                     </Button>
                   </Stack>
                 </Collapse>
@@ -644,10 +645,10 @@ function CheckoutScreen({ branchId, shiftId }: { branchId: number; shiftId: numb
             <AssignmentOutlined sx={{ color: prescription ? 'primary.main' : 'warning.dark' }} />
             <Box sx={{ minWidth: 0, flexGrow: 1 }}>
               <Typography sx={{ fontWeight: 700, fontSize: 14 }} noWrap>
-                {prescription ? `Rx ${prescription.rx_number} · ${prescription.patient_name}` : 'Prescription required'}
+                {prescription ? `Rx ${prescription.rx_number} · ${prescription.patient_name}` : t("Prescription required")}
               </Typography>
               <Typography variant="caption" color="text.secondary" noWrap component="div">
-                {prescription ? `Dr. ${prescription.prescriber_name.replace(/^dr\.?\s*/i, '')} · tap to edit` : `For ${rxMedicines.join(', ')} · tap to add`}
+                {prescription ? t('Dr. {name} · tap to edit', { name: prescription.prescriber_name.replace(/^dr\.?\s*/i, '') }) : t('For {list} · tap to add', { list: rxMedicines.join(', ') })}
               </Typography>
             </Box>
           </ButtonBase>
@@ -657,7 +658,7 @@ function CheckoutScreen({ branchId, shiftId }: { branchId: number; shiftId: numb
             size="small"
             type="number"
             fullWidth
-            label={`Use loyalty points (has ${selectedCustomer.loyalty_points})`}
+            label={t('Use loyalty points (has {n})', { n: selectedCustomer.loyalty_points })}
             value={redeemPoints || ''}
             onChange={(e) => setRedeemPoints(Math.max(0, Math.min(Math.floor(Number(e.target.value)) || 0, selectedCustomer.loyalty_points)))}
             helperText={redeemPoints > 0 ? `Saves ${currency} ${money(loyaltyDiscount)}` : `1 point = ${currency} ${money(loyaltyPointValue)}`}
@@ -667,31 +668,31 @@ function CheckoutScreen({ branchId, shiftId }: { branchId: number; shiftId: numb
         <Stack spacing={0.4} sx={{ mb: 1.5 }}>
           {(discountTotal > 0 || taxTotal > 0 || loyaltyDiscount > 0) && (
             <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-              <Typography variant="body2" color="text.secondary">Subtotal</Typography>
+              <Typography variant="body2" color="text.secondary">{t("Subtotal")}</Typography>
               <Typography variant="body2">{money(subtotal)}</Typography>
             </Stack>
           )}
           {discountTotal > 0 && (
             <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-              <Typography variant="body2" color="text.secondary">Discount</Typography>
+              <Typography variant="body2" color="text.secondary">{t("Discount")}</Typography>
               <Typography variant="body2" color="success.main">−{money(discountTotal)}</Typography>
             </Stack>
           )}
           {taxTotal > 0 && (
             <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-              <Typography variant="body2" color="text.secondary">Tax</Typography>
+              <Typography variant="body2" color="text.secondary">{t("Tax")}</Typography>
               <Typography variant="body2">{money(taxTotal)}</Typography>
             </Stack>
           )}
           {loyaltyDiscount > 0 && (
             <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-              <Typography variant="body2" color="text.secondary">Loyalty reward</Typography>
+              <Typography variant="body2" color="text.secondary">{t("Loyalty reward")}</Typography>
               <Typography variant="body2" color="success.main">−{money(loyaltyDiscount)}</Typography>
             </Stack>
           )}
           <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
             <Typography sx={{ fontWeight: 700 }}>
-              Total{itemCount > 0 ? ` · ${itemCount} item${itemCount === 1 ? '' : 's'}` : ''}
+              {t("Total")}{itemCount > 0 ? t(' · {n} item(s)', { n: itemCount }) : ''}
             </Typography>
             <Typography sx={{ fontWeight: 850, fontSize: 24 }}>
               {currency} {money(amountDue)}
@@ -701,7 +702,7 @@ function CheckoutScreen({ branchId, shiftId }: { branchId: number; shiftId: numb
 
         {paymentMethodsQuery.isSuccess && activeMethods.length === 0 && (
           <Alert severity="warning" sx={{ mb: 1.5 }}>
-            No payment methods are set up. Ask the owner to add one in Settings.
+            {t("No payment methods are set up. Ask the owner to add one in Settings.")}
           </Alert>
         )}
 
@@ -713,19 +714,19 @@ function CheckoutScreen({ branchId, shiftId }: { branchId: number; shiftId: numb
           onClick={startCharge}
           sx={{ py: 1.6, fontSize: 18, fontWeight: 800, borderRadius: 2.5 }}
         >
-          {cart.length === 0 ? 'Add items to charge' : needsRx ? 'Add prescription & charge' : `Charge ${currency} ${money(amountDue)}`}
+          {cart.length === 0 ? t("Add items to charge") : needsRx ? t("Add prescription & charge") : `Charge ${currency} ${money(amountDue)}`}
         </Button>
         <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
           <Button fullWidth color="inherit" startIcon={<PauseCircleOutlined />} disabled={cart.length === 0 || locked} loading={holdMutation.isPending} onClick={() => holdMutation.mutate()}>
-            Hold
+            {t("Hold")}
           </Button>
           <Button fullWidth color="inherit" startIcon={<DeleteOutlined />} disabled={cart.length === 0 || locked} onClick={clearSale}>
-            Clear
+            {t("Clear")}
           </Button>
         </Stack>
         {isDesktop && (
           <Typography variant="caption" color="text.disabled" sx={{ display: 'block', textAlign: 'center', mt: 0.5 }}>
-            Shortcuts: F2 search · F4 charge · F6 hold
+            {t("Shortcuts: F2 search · F4 charge · F6 hold")}
           </Typography>
         )}
       </Box>
@@ -741,7 +742,7 @@ function CheckoutScreen({ branchId, shiftId }: { branchId: number; shiftId: numb
             inputRef={inputRef}
             fullWidth
             autoFocus
-            placeholder={isPharmacy ? 'Search medicine (brand or generic) or scan…' : 'Search products or scan a barcode…'}
+            placeholder={isPharmacy ? t("Search medicine (brand or generic) or scan…") : t("Search products or scan a barcode…")}
             value={query}
             disabled={locked}
             onChange={(e) => setQuery(e.target.value)}
@@ -755,7 +756,7 @@ function CheckoutScreen({ branchId, shiftId }: { branchId: number; shiftId: numb
                 ),
                 endAdornment: query ? (
                   <InputAdornment position="end">
-                    <IconButton size="small" aria-label="Clear search" onClick={() => { setQuery(''); inputRef.current?.focus() }}>
+                    <IconButton size="small" aria-label={t("Clear search")} onClick={() => { setQuery(''); inputRef.current?.focus() }}>
                       <Close fontSize="small" />
                     </IconButton>
                   </InputAdornment>
@@ -773,7 +774,7 @@ function CheckoutScreen({ branchId, shiftId }: { branchId: number; shiftId: numb
               sx={{ height: 52, whiteSpace: 'nowrap', bgcolor: 'background.paper', borderRadius: 3, minWidth: { xs: 52, sm: 'auto' }, '& .MuiButton-startIcon': { mr: { xs: 0, sm: 1 } } }}
             >
               <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
-                Held sales
+                {t("Held sales")}
               </Box>
             </Button>
           </Badge>
@@ -785,14 +786,14 @@ function CheckoutScreen({ branchId, shiftId }: { branchId: number; shiftId: numb
             sx={{ height: 52, whiteSpace: 'nowrap', bgcolor: 'background.paper', borderRadius: 3, borderColor: 'divider', minWidth: { xs: 52, sm: 'auto' }, '& .MuiButton-startIcon': { mr: { xs: 0, sm: 1 } } }}
           >
             <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
-              End shift
+              {t("End shift")}
             </Box>
           </Button>
         </Stack>
 
         {(categoriesQuery.data?.length ?? 0) > 0 && (
           <Stack direction="row" spacing={1} sx={{ mb: 1.5, overflowX: 'auto', pb: 0.5, flexShrink: 0, '&::-webkit-scrollbar': { height: 4 } }}>
-            <Chip label="All" color={categoryId === null ? 'primary' : 'default'} variant={categoryId === null ? 'filled' : 'outlined'} onClick={() => setCategoryId(null)} sx={{ fontWeight: 700, bgcolor: categoryId === null ? undefined : 'background.paper' }} />
+            <Chip label={t("All")} color={categoryId === null ? 'primary' : 'default'} variant={categoryId === null ? 'filled' : 'outlined'} onClick={() => setCategoryId(null)} sx={{ fontWeight: 700, bgcolor: categoryId === null ? undefined : 'background.paper' }} />
             {categoriesQuery.data!.map((c) => (
               <Chip
                 key={c.id}
@@ -812,8 +813,8 @@ function CheckoutScreen({ branchId, shiftId }: { branchId: number; shiftId: numb
           </Alert>
         )}
         {locked && (
-          <Alert severity="info" sx={{ mb: 1.5 }} action={<Button color="inherit" size="small" onClick={resetSale}>Cancel</Button>}>
-            You are finishing a held sale. Items can't be changed — just take payment.
+          <Alert severity="info" sx={{ mb: 1.5 }} action={<Button color="inherit" size="small" onClick={resetSale}>{t("Cancel")}</Button>}>
+            {t("You are finishing a held sale. Items can't be changed — just take payment.")}
           </Alert>
         )}
 
@@ -826,9 +827,9 @@ function CheckoutScreen({ branchId, shiftId }: { branchId: number; shiftId: numb
             </Box>
           ) : products.length === 0 ? (
             <Paper variant="outlined" sx={{ p: 5, textAlign: 'center', borderRadius: 3, borderStyle: 'dashed' }}>
-              <Typography sx={{ fontWeight: 700 }}>{query ? `Nothing matches “${query}”` : 'No products to sell yet'}</Typography>
+              <Typography sx={{ fontWeight: 700 }}>{query ? t('Nothing matches “{query}”', { query }) : t("No products to sell yet")}</Typography>
               <Typography variant="body2" color="text.secondary">
-                {query ? 'Try another name, or press Enter to look it up as a barcode.' : 'Add products under “Products & Stock” first.'}
+                {query ? t("Try another name, or press Enter to look it up as a barcode.") : t("Add products under “Products & Stock” first.")}
               </Typography>
             </Paper>
           ) : (
@@ -869,7 +870,7 @@ function CheckoutScreen({ branchId, shiftId }: { branchId: number; shiftId: numb
               endIcon={<KeyboardArrowUp />}
               sx={{ py: 1.4, fontSize: 16, fontWeight: 800, borderRadius: 2.5, justifyContent: 'space-between' }}
             >
-              <span>{cart.length === 0 ? 'Current sale · empty' : `View sale · ${itemCount} item${itemCount === 1 ? '' : 's'}`}</span>
+              <span>{cart.length === 0 ? t("Current sale · empty") : t('View sale · {n} item(s)', { n: itemCount })}</span>
               <span>{currency} {money(amountDue)}</span>
             </Button>
           </Box>
@@ -878,13 +879,13 @@ function CheckoutScreen({ branchId, shiftId }: { branchId: number; shiftId: numb
 
       <Menu anchorEl={heldAnchor} open={!!heldAnchor} onClose={() => setHeldAnchor(null)} slotProps={{ paper: { sx: { minWidth: 280 } } }}>
         <Typography variant="overline" sx={{ px: 2, color: 'text.secondary' }}>
-          Tap a sale to finish it
+          {t("Tap a sale to finish it")}
         </Typography>
         {heldSales.map((s) => (
           <MenuItem key={s.id} onClick={() => resumeHeldSale(s)}>
             <ListItemText
-              primary={`${s.customer_name || 'Walk-in customer'} · ${currency} ${money(Number(s.grand_total))}`}
-              secondary={`${s.items?.length ?? 0} product(s) · held at ${new Date(s.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
+              primary={`${s.customer_name || t('Walk-in customer')} · ${currency} ${money(Number(s.grand_total))}`}
+              secondary={t('{n} product(s) · held at {time}', { n: s.items?.length ?? 0, time: new Date(s.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) })}
             />
           </MenuItem>
         ))}

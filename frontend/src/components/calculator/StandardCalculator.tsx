@@ -5,6 +5,7 @@ import { useToastStore } from '../../stores/toastStore'
 import { useCalculatorStore } from './calculatorStore'
 import { CalcError, evaluate, formatNumber, preview } from './expression'
 
+import { t } from '../../i18n'
 type KeyKind = 'digit' | 'func' | 'op' | 'equals' | 'clear'
 
 interface Key {
@@ -17,31 +18,31 @@ interface Key {
 
 // 5 × 5 keypad: functions on the left, digits in the middle, operators on the right.
 const KEYS: Key[] = [
-  { label: 'AC', input: 'clear', kind: 'clear', aria: 'Clear all' },
+  { label: 'AC', input: 'clear', kind: 'clear', aria: t('Clear all') },
   { label: '(', input: '(', kind: 'func' },
   { label: ')', input: ')', kind: 'func' },
-  { label: '%', input: '%', kind: 'func', aria: 'Percent' },
-  { label: '÷', input: '÷', kind: 'op', aria: 'Divide' },
-  { label: '√', input: '√', kind: 'func', aria: 'Square root' },
+  { label: '%', input: '%', kind: 'func', aria: t('Percent') },
+  { label: '÷', input: '÷', kind: 'op', aria: t('Divide') },
+  { label: '√', input: '√', kind: 'func', aria: t('Square root') },
   { label: '7', input: '7', kind: 'digit' },
   { label: '8', input: '8', kind: 'digit' },
   { label: '9', input: '9', kind: 'digit' },
-  { label: '×', input: '×', kind: 'op', aria: 'Multiply' },
-  { label: 'x²', input: '²', kind: 'func', aria: 'Square' },
+  { label: '×', input: '×', kind: 'op', aria: t('Multiply') },
+  { label: 'x²', input: '²', kind: 'func', aria: t('Square') },
   { label: '4', input: '4', kind: 'digit' },
   { label: '5', input: '5', kind: 'digit' },
   { label: '6', input: '6', kind: 'digit' },
-  { label: '−', input: '-', kind: 'op', aria: 'Minus' },
-  { label: 'xʸ', input: '^', kind: 'func', aria: 'Power' },
+  { label: '−', input: '-', kind: 'op', aria: t('Minus') },
+  { label: 'xʸ', input: '^', kind: 'func', aria: t('Power') },
   { label: '1', input: '1', kind: 'digit' },
   { label: '2', input: '2', kind: 'digit' },
   { label: '3', input: '3', kind: 'digit' },
-  { label: '+', input: '+', kind: 'op', aria: 'Plus' },
-  { label: '±', input: 'negate', kind: 'func', aria: 'Positive or negative' },
+  { label: '+', input: '+', kind: 'op', aria: t('Plus') },
+  { label: '±', input: 'negate', kind: 'func', aria: t('Positive or negative') },
   { label: '0', input: '0', kind: 'digit' },
-  { label: '.', input: '.', kind: 'digit', aria: 'Decimal point' },
-  { label: '⌫', input: 'back', kind: 'func', aria: 'Delete last' },
-  { label: '=', input: 'equals', kind: 'equals', aria: 'Equals' },
+  { label: '.', input: '.', kind: 'digit', aria: t('Decimal point') },
+  { label: '⌫', input: 'back', kind: 'func', aria: t('Delete last') },
+  { label: '=', input: 'equals', kind: 'equals', aria: t('Equals') },
 ]
 
 const KEY_STYLES: Record<KeyKind, object> = {
@@ -116,9 +117,9 @@ export function StandardCalculator({ active }: { active: boolean }) {
           setResult(value)
           setLastExpr(expr)
           setExpr(String(value))
-          addHistory({ title: 'Standard', detail: pretty(expr), result: formatNumber(value), value })
+          addHistory({ title: t("Standard"), detail: pretty(expr), result: formatNumber(value), value })
         } catch (e) {
-          setError(e instanceof CalcError ? e.message : 'That calculation is not valid.')
+          setError(e instanceof CalcError ? e.message : t('That calculation is not valid.'))
         }
         return
       }
@@ -189,9 +190,9 @@ export function StandardCalculator({ active }: { active: boolean }) {
         }}
         aria-live="polite"
       >
-        <Tooltip title="Copy answer">
+        <Tooltip title={t("Copy answer")}>
           <span style={{ position: 'absolute', top: 10, left: 10 }}>
-            <IconButton size="small" onClick={copy} disabled={(result ?? live) === null} sx={{ color: 'rgba(255,255,255,0.7)', '&:hover': { color: '#fff', bgcolor: 'rgba(255,255,255,0.1)' } }} aria-label="Copy answer">
+            <IconButton size="small" onClick={copy} disabled={(result ?? live) === null} sx={{ color: 'rgba(255,255,255,0.7)', '&:hover': { color: '#fff', bgcolor: 'rgba(255,255,255,0.1)' } }} aria-label={t("Copy answer")}>
               <ContentCopyRounded fontSize="small" />
             </IconButton>
           </span>
@@ -235,7 +236,7 @@ export function StandardCalculator({ active }: { active: boolean }) {
         ))}
       </Box>
       <Typography variant="caption" color="text.secondary" sx={{ textAlign: 'center', display: { xs: 'none', sm: 'block' } }}>
-        Type with your keyboard too: numbers, + − * / ^ % ( ), Enter for =, Backspace, Delete to clear.
+        {t("Type with your keyboard too: numbers, + − * / ^ % ( ), Enter for =, Backspace, Delete to clear.")}
       </Typography>
     </Box>
   )

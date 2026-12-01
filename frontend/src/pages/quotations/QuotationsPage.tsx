@@ -32,6 +32,7 @@ import { quotationsApi, type QuotationItemPayload } from '../../api/endpoints/qu
 import { useAuthStore } from '../../stores/authStore'
 import { useToastStore } from '../../stores/toastStore'
 
+import { t } from '../../i18n'
 const STATUS_COLORS: Record<string, 'default' | 'info' | 'success' | 'error' | 'warning'> = {
   draft: 'default',
   sent: 'info',
@@ -66,7 +67,7 @@ async function sharePdf(blob: Blob, fileName: string) {
     return
   }
   downloadPdf(blob, fileName)
-  useToastStore.getState().show('Sharing is not supported on this browser — downloaded the PDF instead.', 'info')
+  useToastStore.getState().show(t("Sharing is not supported on this browser — downloaded the PDF instead."), 'info')
 }
 
 function downloadPdf(blob: Blob, fileName: string) {
@@ -147,7 +148,7 @@ export function QuotationsPage() {
       queryClient.invalidateQueries({ queryKey: ['quotations'] })
       closeDialog()
     },
-    meta: { successMessage: 'Quotation created.' },
+    meta: { successMessage: t("Quotation created.") },
   })
 
   const updateMutation = useMutation({
@@ -165,7 +166,7 @@ export function QuotationsPage() {
       queryClient.invalidateQueries({ queryKey: ['quotations'] })
       closeDialog()
     },
-    meta: { successMessage: 'Quotation updated.' },
+    meta: { successMessage: t("Quotation updated.") },
   })
 
   const convertMutation = useMutation({
@@ -174,13 +175,13 @@ export function QuotationsPage() {
       queryClient.invalidateQueries({ queryKey: ['quotations'] })
       navigate('/pos')
     },
-    meta: { successMessage: 'Quotation converted to a sale.' },
+    meta: { successMessage: t("Quotation converted to a sale.") },
   })
 
   const duplicateMutation = useMutation({
     mutationFn: (id: number) => quotationsApi.duplicate(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['quotations'] }),
-    meta: { successMessage: 'Quotation duplicated as a new draft.' },
+    meta: { successMessage: t("Quotation duplicated as a new draft.") },
   })
 
   const pdfMutation = useMutation({
@@ -191,7 +192,7 @@ export function QuotationsPage() {
       else if (variables.intent === 'download') downloadPdf(blob, fileName)
       else sharePdf(blob, fileName)
     },
-    meta: { successMessage: 'PDF ready.' },
+    meta: { successMessage: t("PDF ready.") },
   })
 
   const isEditing = editingId !== null
@@ -205,10 +206,10 @@ export function QuotationsPage() {
     <Box>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ justifyContent: 'space-between', alignItems: { xs: 'stretch', sm: 'center' }, mb: 3 }}>
         <Typography variant="h5" sx={{ fontWeight: 800 }}>
-          Quotations
+          {t("Quotations")}
         </Typography>
         <Button variant="contained" startIcon={<Add />} onClick={openCreate}>
-          New quotation
+          {t("New quotation")}
         </Button>
       </Stack>
 
@@ -216,12 +217,12 @@ export function QuotationsPage() {
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>Number</TableCell>
-              <TableCell>Customer</TableCell>
-              <TableCell>Status</TableCell>
-              <TableCell>Valid until</TableCell>
-              <TableCell align="right">Total</TableCell>
-              <TableCell align="right">Actions</TableCell>
+              <TableCell>{t("Number")}</TableCell>
+              <TableCell>{t("Customer")}</TableCell>
+              <TableCell>{t("Status")}</TableCell>
+              <TableCell>{t("Valid until")}</TableCell>
+              <TableCell align="right">{t("Total")}</TableCell>
+              <TableCell align="right">{t("Actions")}</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -247,7 +248,7 @@ export function QuotationsPage() {
               <TableRow>
                 <TableCell colSpan={6}>
                   <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 3 }}>
-                    No quotations yet — create one to send to a customer.
+                    {t("No quotations yet — create one to send to a customer.")}
                   </Typography>
                 </TableCell>
               </TableRow>
@@ -266,7 +267,7 @@ export function QuotationsPage() {
             }}
           >
             <ListItemIcon><Print fontSize="small" /></ListItemIcon>
-            <ListItemText>Print</ListItemText>
+            <ListItemText>{t("Print")}</ListItemText>
           </MenuItem>,
           <MenuItem
             key="download"
@@ -276,7 +277,7 @@ export function QuotationsPage() {
             }}
           >
             <ListItemIcon><Download fontSize="small" /></ListItemIcon>
-            <ListItemText>Download PDF</ListItemText>
+            <ListItemText>{t("Download PDF")}</ListItemText>
           </MenuItem>,
           <MenuItem
             key="share"
@@ -286,11 +287,11 @@ export function QuotationsPage() {
             }}
           >
             <ListItemIcon><Share fontSize="small" /></ListItemIcon>
-            <ListItemText>Share / Send</ListItemText>
+            <ListItemText>{t("Share / Send")}</ListItemText>
           </MenuItem>,
           <MenuItem key="edit" disabled={menuAnchor.quotation.status === 'converted'} onClick={() => openEdit(menuAnchor.quotation.id)}>
             <ListItemIcon><Edit fontSize="small" /></ListItemIcon>
-            <ListItemText>Edit</ListItemText>
+            <ListItemText>{t("Edit")}</ListItemText>
           </MenuItem>,
           <MenuItem
             key="duplicate"
@@ -300,7 +301,7 @@ export function QuotationsPage() {
             }}
           >
             <ListItemIcon><ContentCopy fontSize="small" /></ListItemIcon>
-            <ListItemText>Duplicate</ListItemText>
+            <ListItemText>{t("Duplicate")}</ListItemText>
           </MenuItem>,
           !['converted', 'rejected', 'expired'].includes(menuAnchor.quotation.status) && (
             <MenuItem
@@ -311,19 +312,19 @@ export function QuotationsPage() {
               }}
             >
               <ListItemIcon><SwapHoriz fontSize="small" /></ListItemIcon>
-              <ListItemText>Convert to sale</ListItemText>
+              <ListItemText>{t("Convert to sale")}</ListItemText>
             </MenuItem>
           ),
         ]}
       </Menu>
 
       <Dialog open={dialogOpen} onClose={closeDialog} maxWidth="sm" fullWidth>
-        <DialogTitle>{isEditing ? `Edit quotation` : 'New quotation'}</DialogTitle>
+        <DialogTitle>{isEditing ? t("Edit quotation") : t("New quotation")}</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ mt: 1 }}>
             <TextField
               select
-              label="Branch"
+              label={t("Branch")}
               value={form.branchId}
               onChange={(e) => setForm({ ...form, branchId: Number(e.target.value) })}
               fullWidth
@@ -337,13 +338,13 @@ export function QuotationsPage() {
             </TextField>
             <TextField
               select
-              label="Customer (optional)"
+              label={t("Customer (optional)")}
               value={form.customerId}
               onChange={(e) => setForm({ ...form, customerId: Number(e.target.value) })}
               fullWidth
               disabled={editingLocked}
             >
-              <MenuItem value="">Walk-in</MenuItem>
+              <MenuItem value="">{t("Walk-in")}</MenuItem>
               {customersQuery.data?.map((c) => (
                 <MenuItem key={c.id} value={c.id}>
                   {c.name}
@@ -352,7 +353,7 @@ export function QuotationsPage() {
             </TextField>
             {!form.customerId && (
               <TextField
-                label="Customer name"
+                label={t("Customer name")}
                 value={form.customerName}
                 onChange={(e) => setForm({ ...form, customerName: e.target.value })}
                 fullWidth
@@ -362,18 +363,18 @@ export function QuotationsPage() {
 
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
               <TextField
-                label="Valid until"
+                label={t("Valid until")}
                 type="date"
                 value={form.validUntil}
                 onChange={(e) => setForm({ ...form, validUntil: e.target.value })}
                 fullWidth
                 slotProps={{ inputLabel: { shrink: true } }}
                 disabled={editingLocked}
-                helperText="Shown on the PDF as the validity period"
+                helperText={t("Shown on the PDF as the validity period")}
               />
               <TextField
-                label="Payment terms"
-                placeholder="e.g. 50% deposit, balance on delivery"
+                label={t("Payment terms")}
+                placeholder={t("e.g. 50% deposit, balance on delivery")}
                 value={form.paymentTerms}
                 onChange={(e) => setForm({ ...form, paymentTerms: e.target.value })}
                 fullWidth
@@ -385,7 +386,7 @@ export function QuotationsPage() {
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} key={i} sx={{ alignItems: { xs: 'stretch', sm: 'center' }, borderBottom: { xs: '1px solid', sm: 0 }, borderColor: 'divider', pb: { xs: 1.5, sm: 0 } }}>
                 <TextField
                   select
-                  label="Product"
+                  label={t("Product")}
                   size="small"
                   value={line.product_id || ''}
                   onChange={(e) => updateLine(i, { product_id: Number(e.target.value) })}
@@ -399,7 +400,7 @@ export function QuotationsPage() {
                   ))}
                 </TextField>
                 <TextField
-                  label="Qty"
+                  label={t("Qty")}
                   type="number"
                   size="small"
                   value={line.quantity}
@@ -408,7 +409,7 @@ export function QuotationsPage() {
                   disabled={editingLocked}
                 />
                 <TextField
-                  label="Unit price"
+                  label={t("Unit price")}
                   type="number"
                   size="small"
                   value={line.unit_price ?? ''}
@@ -417,7 +418,7 @@ export function QuotationsPage() {
                   disabled={editingLocked}
                 />
                 <TextField
-                  label="Discount"
+                  label={t("Discount")}
                   type="number"
                   size="small"
                   value={line.discount_amount ?? ''}
@@ -439,12 +440,12 @@ export function QuotationsPage() {
                 onClick={() => setForm((prev) => ({ ...prev, lines: [...prev.lines, { product_id: 0, quantity: 1 }] }))}
                 sx={{ alignSelf: 'flex-start' }}
               >
-                Add product
+                {t("Add product")}
               </Button>
             )}
 
             <TextField
-              label="Notes"
+              label={t("Notes")}
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
               fullWidth
@@ -455,7 +456,7 @@ export function QuotationsPage() {
           </Stack>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={closeDialog}>Cancel</Button>
+          <Button onClick={closeDialog}>{t("Cancel")}</Button>
           {!editingLocked && (
             <Button
               variant="contained"
@@ -463,7 +464,7 @@ export function QuotationsPage() {
               loading={isEditing ? updateMutation.isPending : createMutation.isPending}
               onClick={() => (isEditing ? updateMutation.mutate() : createMutation.mutate())}
             >
-              {isEditing ? 'Save changes' : 'Create'}
+              {isEditing ? t("Save changes") : t("Create")}
             </Button>
           )}
         </DialogActions>

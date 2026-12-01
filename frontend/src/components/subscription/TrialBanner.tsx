@@ -3,6 +3,7 @@ import { Alert, Box, Button } from '@mui/material'
 import { useAuthStore } from '../../stores/authStore'
 import { contactLinks } from './contactLinks'
 
+import { t } from '../../i18n'
 /**
  * Slim banner during the free trial: how many days are left and a one-tap way to
  * subscribe. Turns orange in the last 3 days.
@@ -16,7 +17,7 @@ export function TrialBanner() {
   const urgent = days <= 3
   const links = contactLinks(sub.contact, business?.name)
   const href = links.whatsapp ?? links.call
-  const when = days === 0 ? 'ends today' : days === 1 ? 'ends tomorrow' : `${days} days left`
+  const when = days === 0 ? t('ends today') : days === 1 ? t('ends tomorrow') : t('{days} days left', { days })
 
   return (
     <Alert
@@ -26,9 +27,9 @@ export function TrialBanner() {
     >
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', justifyContent: 'space-between' }}>
         <Box sx={{ fontSize: 14 }}>
-          <strong>Free trial · {when}.</strong>{' '}
+          <strong>{t("Free trial ·")} {when}.</strong>{' '}
           <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
-            Subscribe to keep using Dukani without interruption{sub.contact.phone ? ` — call ${sub.contact.phone}` : ''}.
+            {t("Subscribe to keep using Dukani without interruption")}{sub.contact.phone ? t(' — call {phone}', { phone: sub.contact.phone }) : ''}.
           </Box>
         </Box>
         {href && (
@@ -42,7 +43,7 @@ export function TrialBanner() {
             rel="noopener"
             sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}
           >
-            Subscribe
+            {t("Subscribe")}
           </Button>
         )}
       </Box>

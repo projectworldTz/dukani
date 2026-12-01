@@ -8,17 +8,19 @@ import { z } from 'zod'
 import { authApi } from '../../api/endpoints/auth'
 import { useAuthStore } from '../../stores/authStore'
 
+import { t } from '../../i18n'
+import { LanguageButton } from '../../components/common/LanguageSwitch'
 const schema = z.object({
   email: z.string().email(),
-  password: z.string().min(1, 'Password is required'),
+  password: z.string().min(1, t('Password is required')),
 })
 
 type FormValues = z.infer<typeof schema>
 
 const HIGHLIGHTS = [
-  { icon: <PointOfSaleRounded fontSize="small" />, text: 'Fast POS checkout with offline-ready sales' },
-  { icon: <Inventory2Rounded fontSize="small" />, text: 'Real-time inventory across every branch' },
-  { icon: <TrendingUpRounded fontSize="small" />, text: 'Reports that tell you what to restock next' },
+  { icon: <PointOfSaleRounded fontSize="small" />, text: t("Fast POS checkout with offline-ready sales") },
+  { icon: <Inventory2Rounded fontSize="small" />, text: t("Real-time inventory across every branch") },
+  { icon: <TrendingUpRounded fontSize="small" />, text: t("Reports that tell you what to restock next") },
 ]
 
 export function LoginPage() {
@@ -117,15 +119,15 @@ export function LoginPage() {
                 <StorefrontRounded sx={{ color: '#0B1A3A', fontSize: 22 }} />
               </Box>
               <Typography variant="h6" sx={{ fontWeight: 800, letterSpacing: 0.3 }}>
-                Dukani
+                {t("Dukani")}
               </Typography>
             </Box>
 
             <Typography variant="h4" sx={{ fontWeight: 800, lineHeight: 1.25, mb: 1.5 }}>
-              Run your whole shop from one dashboard.
+              {t("Run your whole shop from one dashboard.")}
             </Typography>
             <Typography variant="body2" sx={{ color: 'rgba(219, 234, 254, 0.8)' }}>
-              Sales, stock, staff and reports — everything a growing business needs, in one place.
+              {t("Sales, stock, staff and reports — everything a growing business needs, in one place.")}
             </Typography>
           </Box>
 
@@ -167,25 +169,28 @@ export function LoginPage() {
           }}
         >
           <Box sx={{ maxWidth: 360, width: '100%', mx: 'auto' }}>
+            <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 1 }}>
+              <LanguageButton sx={{ color: 'text.secondary' }} />
+            </Box>
             <Typography variant="h5" sx={{ fontWeight: 800, mb: 0.5 }}>
-              Welcome back
+              {t("Welcome back")}
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-              Sign in to your business account.
+              {t("Sign in to your business account.")}
             </Typography>
 
             {mutation.isError && (
               <Alert severity="error" sx={{ mb: 2 }}>
                 {(mutation.error as any)?.response
-                  ? ((mutation.error as any).response.data?.message ?? 'Invalid email or password.')
-                  : 'Could not reach the server. Check that the backend is running and try again.'}
+                  ? ((mutation.error as any).response.data?.message ?? t("Invalid email or password."))
+                  : t("Could not reach the server. Check that the backend is running and try again.")}
               </Alert>
             )}
 
             <form onSubmit={handleSubmit((data) => mutation.mutate(data))}>
               <Stack spacing={2}>
                 <TextField
-                  label="Email"
+                  label={t("Email")}
                   type="email"
                   fullWidth
                   autoFocus
@@ -194,7 +199,7 @@ export function LoginPage() {
                   helperText={errors.email?.message}
                 />
                 <TextField
-                  label="Password"
+                  label={t("Password")}
                   type="password"
                   fullWidth
                   {...register('password')}
@@ -203,7 +208,7 @@ export function LoginPage() {
                 />
                 <Box sx={{ textAlign: 'right', mt: -1 }}>
                   <Link to="/forgot-password" style={{ color: '#2563EB', fontSize: 13, fontWeight: 600, textDecoration: 'none' }}>
-                    Forgot password?
+                    {t("Forgot password?")}
                   </Link>
                 </Box>
                 <Button
@@ -221,15 +226,15 @@ export function LoginPage() {
                     '&:hover': { background: 'linear-gradient(135deg, #1D4ED8 0%, #2563EB 100%)' },
                   }}
                 >
-                  Sign in
+                  {t("Sign in")}
                 </Button>
               </Stack>
             </form>
 
             <Typography variant="body2" sx={{ mt: 3, textAlign: 'center' }} color="text.secondary">
-              New business?{' '}
+              {t("New business?")}{' '}
               <Link to="/register" style={{ color: '#2563EB', fontWeight: 600, textDecoration: 'none' }}>
-                Register
+                {t("Register")}
               </Link>
             </Typography>
           </Box>

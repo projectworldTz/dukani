@@ -26,6 +26,7 @@ import { gramsToKg, kgToGrams } from '../../utils/quantity'
 import { useAuthStore } from '../../stores/authStore'
 import type { Product } from '../../types'
 
+import { t } from '../../i18n'
 interface FormState {
   name: string
   selling_price: string
@@ -88,7 +89,7 @@ export function ProductFormDialog({ open, product, branchId, onClose }: Props) {
   const canAdjustStock = useAuthStore((s) => s.hasPermission('inventory.adjust'))
   const isEdit = !!product
   const { isPharmacy, isButchery } = usePlatform()
-  const noun = isPharmacy ? 'medicine' : 'product'
+  const noun = isPharmacy ? t('medicine') : t('product')
 
   const [form, setForm] = useState<FormState>(EMPTY)
   const [imageFile, setImageFile] = useState<File | null>(null)
@@ -173,7 +174,7 @@ export function ProductFormDialog({ open, product, branchId, onClose }: Props) {
       queryClient.invalidateQueries({ queryKey: ['inventory'] })
       onClose()
     },
-    meta: { successMessage: isEdit ? `${isPharmacy ? 'Medicine' : 'Product'} updated.` : `${isPharmacy ? 'Medicine' : 'Product'} added — it is ready to sell.` },
+    meta: { successMessage: isEdit ? `${isPharmacy ? 'Medicine' : 'Product'} updated.` : isPharmacy ? t('Medicine added — it is ready to sell.') : t('Product added — it is ready to sell.') },
   })
 
   const sell = Number(form.selling_price)
@@ -186,12 +187,12 @@ export function ProductFormDialog({ open, product, branchId, onClose }: Props) {
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth fullScreen={fullScreen}>
-      <DialogTitle sx={{ fontWeight: 800 }}>{isEdit ? `Edit ${noun}` : `Add a ${noun}`}</DialogTitle>
+      <DialogTitle sx={{ fontWeight: 800 }}>{isEdit ? t('Edit {noun}', { noun }) : t('Add a {noun}', { noun })}</DialogTitle>
       <DialogContent>
         <Stack spacing={2.5} sx={{ mt: 1 }}>
           <TextField
-            label={isPharmacy ? 'Brand / product name' : 'Product name'}
-            placeholder={isPharmacy ? 'e.g. Panadol Extra' : 'e.g. Coca-Cola 500ml'}
+            label={isPharmacy ? t("Brand / product name") : t("Product name")}
+            placeholder={isPharmacy ? t('e.g. Panadol Extra') : 'e.g. Coca-Cola 500ml'}
             value={form.name}
             onChange={set('name')}
             autoFocus
@@ -205,9 +206,9 @@ export function ProductFormDialog({ open, product, branchId, onClose }: Props) {
                 control={<Switch checked={form.sold_by_weight} onChange={(e) => setForm((f) => ({ ...f, sold_by_weight: e.target.checked }))} disabled={isEdit} />}
                 label={
                   <Box>
-                    <Typography variant="body2" sx={{ fontWeight: 700 }}>Sold by weight (kg)</Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 700 }}>{t("Sold by weight (kg)")}</Typography>
                     <Typography variant="caption" color="text.secondary">
-                      {isEdit ? "Can't be changed after the product is created." : 'Meat, fish, vegetables… Turn off for items sold by piece (eggs, trays).'}
+                      {isEdit ? t("Can't be changed after the product is created.") : t("Meat, fish, vegetables… Turn off for items sold by piece (eggs, trays).")}
                     </Typography>
                   </Box>
                 }
@@ -217,11 +218,11 @@ export function ProductFormDialog({ open, product, branchId, onClose }: Props) {
 
           {isPharmacy && (
             <>
-              <TextField label="Generic name" placeholder="e.g. Paracetamol" value={form.generic_name} onChange={set('generic_name')} helperText="The active ingredient — pharmacists can search by it." fullWidth />
+              <TextField label={t("Generic name")} placeholder={t("e.g. Paracetamol")} value={form.generic_name} onChange={set('generic_name')} helperText={t("The active ingredient — pharmacists can search by it.")} fullWidth />
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-                <TextField label="Strength" placeholder="e.g. 500 mg" value={form.strength} onChange={set('strength')} fullWidth />
-                <TextField select label="Form" value={form.dosage_form} onChange={set('dosage_form')} fullWidth>
-                  <MenuItem value="">Not set</MenuItem>
+                <TextField label={t("Strength")} placeholder={t("e.g. 500 mg")} value={form.strength} onChange={set('strength')} fullWidth />
+                <TextField select label={t("Form")} value={form.dosage_form} onChange={set('dosage_form')} fullWidth>
+                  <MenuItem value="">{t("Not set")}</MenuItem>
                   {Object.entries(DOSAGE_FORM_LABELS).map(([value, label]) => (
                     <MenuItem key={value} value={value}>
                       {label}
@@ -232,11 +233,11 @@ export function ProductFormDialog({ open, product, branchId, onClose }: Props) {
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={{ xs: 0, sm: 2 }} sx={{ px: 1.5, py: 0.5, borderRadius: 2, bgcolor: '#F0FDFA', border: '1px solid', borderColor: '#CCFBF1' }}>
                 <FormControlLabel
                   control={<Switch checked={form.requires_prescription} onChange={(e) => setForm((f) => ({ ...f, requires_prescription: e.target.checked }))} />}
-                  label={<Typography variant="body2" sx={{ fontWeight: 600 }}>Prescription only (Rx)</Typography>}
+                  label={<Typography variant="body2" sx={{ fontWeight: 600 }}>{t("Prescription only (Rx)")}</Typography>}
                 />
                 <FormControlLabel
                   control={<Switch color="error" checked={form.is_controlled} onChange={(e) => setForm((f) => ({ ...f, is_controlled: e.target.checked, requires_prescription: e.target.checked || f.requires_prescription }))} />}
-                  label={<Typography variant="body2" sx={{ fontWeight: 600 }}>Controlled drug</Typography>}
+                  label={<Typography variant="body2" sx={{ fontWeight: 600 }}>{t("Controlled drug")}</Typography>}
                 />
               </Stack>
             </>
@@ -244,21 +245,21 @@ export function ProductFormDialog({ open, product, branchId, onClose }: Props) {
 
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
             <TextField
-              label={form.sold_by_weight ? 'Selling price per kg' : 'Selling price'}
+              label={form.sold_by_weight ? t("Selling price per kg") : t("Selling price")}
               type="number"
               required
               value={form.selling_price}
               onChange={set('selling_price')}
-              helperText="What the customer pays"
+              helperText={t("What the customer pays")}
               slotProps={{ input: { startAdornment: <InputAdornment position="start">{currency}</InputAdornment> }, htmlInput: { min: 0 } }}
               fullWidth
             />
             <TextField
-              label={form.sold_by_weight ? 'Buying price per kg' : 'Buying price'}
+              label={form.sold_by_weight ? t("Buying price per kg") : t("Buying price")}
               type="number"
               value={form.cost_price}
               onChange={set('cost_price')}
-              helperText="What you paid — used to show profit"
+              helperText={t("What you paid — used to show profit")}
               slotProps={{ input: { startAdornment: <InputAdornment position="start">{currency}</InputAdornment> }, htmlInput: { min: 0 } }}
               fullWidth
             />
@@ -268,35 +269,35 @@ export function ProductFormDialog({ open, product, branchId, onClose }: Props) {
             <Box sx={{ px: 2, py: 1.25, borderRadius: 2, bgcolor: profit >= 0 ? '#ECFDF5' : '#FEF2F2', border: '1px solid', borderColor: profit >= 0 ? 'success.light' : 'error.light' }}>
               <Typography variant="body2" sx={{ fontWeight: 600, color: profit >= 0 ? 'success.dark' : 'error.dark' }}>
                 {profit >= 0
-                  ? `You make ${currency} ${profit.toLocaleString()} profit on each ${form.sold_by_weight ? 'kg' : 'one'} sold.`
-                  : `Warning: you lose ${currency} ${Math.abs(profit).toLocaleString()} on each ${form.sold_by_weight ? 'kg' : 'one'} sold.`}
+                  ? form.sold_by_weight ? t('You make {amount} profit on each kg sold.', { amount: `${currency} ${profit.toLocaleString()}` }) : t('You make {amount} profit on each one sold.', { amount: `${currency} ${profit.toLocaleString()}` })
+                  : form.sold_by_weight ? t('Warning: you lose {amount} on each kg sold.', { amount: `${currency} ${Math.abs(profit).toLocaleString()}` }) : t('Warning: you lose {amount} on each one sold.', { amount: `${currency} ${Math.abs(profit).toLocaleString()}` })}
               </Typography>
             </Box>
           )}
 
           {!isEdit && canAdjustStock && (
             <TextField
-              label={form.sold_by_weight ? 'How many kg do you have now?' : 'How many do you have now?'}
+              label={form.sold_by_weight ? t("How many kg do you have now?") : t("How many do you have now?")}
               type="number"
               value={form.opening_stock}
               onChange={set('opening_stock')}
-              slotProps={form.sold_by_weight ? { htmlInput: { min: 0, step: 0.001, inputMode: 'decimal' }, input: { endAdornment: <InputAdornment position="end">kg</InputAdornment> } } : { htmlInput: { min: 0, step: 1 } }}
-              helperText={isPharmacy ? 'Count the units of one batch. Add other batches later with “Receive”.' : 'Count what is on your shelf. You can add more stock later.'}
+              slotProps={form.sold_by_weight ? { htmlInput: { min: 0, step: 0.001, inputMode: 'decimal' }, input: { endAdornment: <InputAdornment position="end">{t("kg")}</InputAdornment> } } : { htmlInput: { min: 0, step: 1 } }}
+              helperText={isPharmacy ? t("Count the units of one batch. Add other batches later with “Receive”.") : t("Count what is on your shelf. You can add more stock later.")}
               fullWidth
             />
           )}
 
           {needsBatch && (
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-              <TextField label="Batch number" required value={form.batch_number} onChange={set('batch_number')} helperText="Printed on the pack (Lot / Batch)" fullWidth />
+              <TextField label={t("Batch number")} required value={form.batch_number} onChange={set('batch_number')} helperText={t("Printed on the pack (Lot / Batch)")} fullWidth />
               <TextField
-                label="Expiry date"
+                label={t("Expiry date")}
                 type="date"
                 required
                 value={form.expiry_date}
                 onChange={set('expiry_date')}
                 error={form.expiry_date !== '' && form.expiry_date < today}
-                helperText={form.expiry_date !== '' && form.expiry_date < today ? 'This batch has already expired.' : 'Printed on the pack (EXP)'}
+                helperText={form.expiry_date !== '' && form.expiry_date < today ? t("This batch has already expired.") : t("Printed on the pack (EXP)")}
                 slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: today } }}
                 fullWidth
               />
@@ -308,38 +309,38 @@ export function ProductFormDialog({ open, product, branchId, onClose }: Props) {
             endIcon={showMore ? <ExpandLess /> : <ExpandMore />}
             sx={{ alignSelf: 'flex-start', px: 0 }}
           >
-            {showMore ? 'Fewer options' : isPharmacy ? 'More options (pack size, maker, category, barcode…)' : 'More options (barcode, category, tax, photo)'}
+            {showMore ? t("Fewer options") : isPharmacy ? t("More options (pack size, maker, category, barcode…)") : t("More options (barcode, category, tax, photo)")}
           </Button>
 
           <Collapse in={showMore} unmountOnExit>
             <Stack spacing={2.5}>
               {isPharmacy && (
                 <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-                  <TextField label="Pack size" placeholder="e.g. 10 × 10 tablets" value={form.pack_size} onChange={set('pack_size')} fullWidth />
-                  <TextField label="Manufacturer" placeholder="e.g. GSK" value={form.manufacturer} onChange={set('manufacturer')} fullWidth />
+                  <TextField label={t("Pack size")} placeholder={t("e.g. 10 × 10 tablets")} value={form.pack_size} onChange={set('pack_size')} fullWidth />
+                  <TextField label={t("Manufacturer")} placeholder={t("e.g. GSK")} value={form.manufacturer} onChange={set('manufacturer')} fullWidth />
                 </Stack>
               )}
               {!isEdit && (
                 <TextField
-                  label="Barcode"
+                  label={t("Barcode")}
                   value={form.barcode}
                   onChange={set('barcode')}
-                  helperText="Scan the product's barcode here, or leave empty and we'll create one for you."
+                  helperText={t("Scan the product's barcode here, or leave empty and we'll create one for you.")}
                   fullWidth
                 />
               )}
               <TextField
-                label={form.sold_by_weight ? 'Warn me when stock falls to (kg)' : 'Warn me when stock falls to'}
+                label={form.sold_by_weight ? t("Warn me when stock falls to (kg)") : t("Warn me when stock falls to")}
                 type="number"
                 value={form.reorder_level}
                 onChange={set('reorder_level')}
-                helperText="You'll see a 'Low stock' badge and a notification at this level."
+                helperText={t("You'll see a 'Low stock' badge and a notification at this level.")}
                 slotProps={{ htmlInput: { min: 0, step: 1 } }}
                 fullWidth
               />
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-                <TextField select label="Category" value={form.category_id} onChange={set('category_id')} fullWidth>
-                  <MenuItem value="">No category</MenuItem>
+                <TextField select label={t("Category")} value={form.category_id} onChange={set('category_id')} fullWidth>
+                  <MenuItem value="">{t("No category")}</MenuItem>
                   {categoriesQuery.data?.map((c) => (
                     <MenuItem key={c.id} value={String(c.id)}>
                       {c.name}
@@ -347,7 +348,7 @@ export function ProductFormDialog({ open, product, branchId, onClose }: Props) {
                   ))}
                 </TextField>
                 <TextField
-                  label="Tax"
+                  label={t("Tax")}
                   type="number"
                   value={form.tax_rate}
                   onChange={set('tax_rate')}
@@ -355,9 +356,9 @@ export function ProductFormDialog({ open, product, branchId, onClose }: Props) {
                   sx={{ minWidth: { sm: 140 } }}
                 />
               </Stack>
-              <TextField label="Product code / SKU" value={form.sku} onChange={set('sku')} helperText="Optional — your own code for this product." fullWidth />
+              <TextField label={t("Product code / SKU")} value={form.sku} onChange={set('sku')} helperText={t("Optional — your own code for this product.")} fullWidth />
               <Button component="label" variant="outlined" startIcon={<PhotoCamera />} sx={{ alignSelf: 'flex-start' }}>
-                {imageFile ? imageFile.name : 'Add a photo'}
+                {imageFile ? imageFile.name : t("Add a photo")}
                 <input type="file" hidden accept="image/*" onChange={(e) => setImageFile(e.target.files?.[0] ?? null)} />
               </Button>
             </Stack>
@@ -366,10 +367,10 @@ export function ProductFormDialog({ open, product, branchId, onClose }: Props) {
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2.5 }}>
         <Button onClick={onClose} size="large">
-          Cancel
+          {t("Cancel")}
         </Button>
         <Button variant="contained" size="large" disabled={!canSave} loading={mutation.isPending} onClick={() => mutation.mutate()}>
-          {isEdit ? 'Save changes' : `Add ${noun}`}
+          {isEdit ? t("Save changes") : t('Add {noun}', { noun })}
         </Button>
       </DialogActions>
     </Dialog>

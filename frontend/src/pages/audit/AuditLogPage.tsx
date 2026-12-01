@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { auditApi } from '../../api/endpoints/audit'
 
+import { t } from '../../i18n'
 function actionColor(action: string): 'default' | 'success' | 'warning' | 'error' {
   if (action.includes('suspended') || action.includes('status_updated')) return 'warning'
   if (action.includes('extended') || action.includes('verified')) return 'success'
@@ -17,21 +18,20 @@ export function AuditLogPage() {
   return (
     <Box>
       <Typography variant="h5" sx={{ fontWeight: 800, mb: 1 }}>
-        Audit Log
+        {t("Audit Log")}
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-        A record of sensitive actions taken in your business account — role and permission changes, license and
-        status changes, and more.
+        {t("A record of sensitive actions taken in your business account — role and permission changes, license and status changes, and more.")}
       </Typography>
 
       <Paper variant="outlined">
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>Action</TableCell>
-              <TableCell>By</TableCell>
-              <TableCell>When</TableCell>
-              <TableCell>Details</TableCell>
+              <TableCell>{t("Action")}</TableCell>
+              <TableCell>{t("By")}</TableCell>
+              <TableCell>{t("When")}</TableCell>
+              <TableCell>{t("Details")}</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -53,7 +53,7 @@ export function AuditLogPage() {
               <TableRow>
                 <TableCell colSpan={4}>
                   <Typography variant="body2" color="text.secondary" sx={{ py: 2, textAlign: 'center' }}>
-                    No audit entries yet.
+                    {t("No audit entries yet.")}
                   </Typography>
                 </TableCell>
               </TableRow>

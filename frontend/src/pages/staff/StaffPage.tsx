@@ -28,6 +28,7 @@ import { branchesApi } from '../../api/endpoints/branches'
 import { rbacApi } from '../../api/endpoints/rbac'
 import { staffApi, type StaffPayload } from '../../api/endpoints/staff'
 
+import { t } from '../../i18n'
 export function StaffPage() {
   const queryClient = useQueryClient()
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -47,7 +48,7 @@ export function StaffPage() {
         closeDialog()
       }
     },
-    meta: { successMessage: 'Staff member created.' },
+    meta: { successMessage: t("Staff member created.") },
   })
 
   function closeDialog() {
@@ -68,14 +69,14 @@ export function StaffPage() {
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ justifyContent: 'space-between', alignItems: { xs: 'stretch', sm: 'center' }, mb: 3 }}>
         <Box>
           <Typography variant="h5" sx={{ fontWeight: 800 }}>
-            Staff
+            {t("Staff")}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            One account can hold several roles at once — e.g. a single "Seller" with Manager + Cashier + Storekeeper.
+            {t("One account can hold several roles at once — e.g. a single \"Seller\" with Manager + Cashier + Storekeeper.")}
           </Typography>
         </Box>
         <Button variant="contained" startIcon={<Add />} onClick={() => setDialogOpen(true)}>
-          Add staff
+          {t("Add staff")}
         </Button>
       </Stack>
 
@@ -83,10 +84,10 @@ export function StaffPage() {
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>Name</TableCell>
-              <TableCell>Job title</TableCell>
-              <TableCell>Roles</TableCell>
-              <TableCell>Status</TableCell>
+              <TableCell>{t("Name")}</TableCell>
+              <TableCell>{t("Job title")}</TableCell>
+              <TableCell>{t("Roles")}</TableCell>
+              <TableCell>{t("Status")}</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -116,21 +117,20 @@ export function StaffPage() {
       </Paper>
 
       <Dialog open={dialogOpen} onClose={closeDialog} maxWidth="xs" fullWidth>
-        <DialogTitle>Add staff member</DialogTitle>
+        <DialogTitle>{t("Add staff member")}</DialogTitle>
         <DialogContent>
           {generatedPassword ? (
             <Alert severity="success" sx={{ mb: 2 }}>
-              Account created. One-time password: <strong>{generatedPassword}</strong> — share this with them now,
-              it won't be shown again.
+              {t("Account created. One-time password:")} <strong>{generatedPassword}</strong> {t("— share this with them now, it won't be shown again.")}
             </Alert>
           ) : (
             <Stack spacing={2} sx={{ mt: 1 }}>
-              <TextField label="Staff name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} fullWidth />
-              <TextField label="Email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} fullWidth />
-              <TextField label="Job title" value={form.job_title ?? ''} onChange={(e) => setForm({ ...form, job_title: e.target.value })} fullWidth />
+              <TextField label={t("Staff name")} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} fullWidth />
+              <TextField label={t("Email")} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} fullWidth />
+              <TextField label={t("Job title")} value={form.job_title ?? ''} onChange={(e) => setForm({ ...form, job_title: e.target.value })} fullWidth />
               <TextField
                 select
-                label="Branch"
+                label={t("Branch")}
                 value={form.branch_id ?? ''}
                 onChange={(e) => setForm({ ...form, branch_id: Number(e.target.value) })}
                 fullWidth
@@ -144,7 +144,7 @@ export function StaffPage() {
 
               <Box>
                 <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>
-                  Roles
+                  {t("Roles")}
                 </Typography>
                 <FormGroup>
                   {rolesQuery.data
@@ -162,7 +162,7 @@ export function StaffPage() {
           )}
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={closeDialog}>{generatedPassword ? 'Done' : 'Cancel'}</Button>
+          <Button onClick={closeDialog}>{generatedPassword ? t("Done") : t("Cancel")}</Button>
           {!generatedPassword && (
             <Button
               variant="contained"
@@ -170,7 +170,7 @@ export function StaffPage() {
               loading={createMutation.isPending}
               onClick={() => createMutation.mutate()}
             >
-              Create
+              {t("Create")}
             </Button>
           )}
         </DialogActions>

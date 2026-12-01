@@ -17,6 +17,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { authApi } from '../../api/endpoints/auth'
 import { useToastStore } from '../../stores/toastStore'
 
+import { t } from '../../i18n'
 export function SessionsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const queryClient = useQueryClient()
   const query = useQuery({ queryKey: ['auth-sessions'], queryFn: authApi.sessions, enabled: open })
@@ -25,16 +26,16 @@ export function SessionsDialog({ open, onClose }: { open: boolean; onClose: () =
     mutationFn: (id: number) => authApi.revokeSession(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['auth-sessions'] })
-      useToastStore.getState().show('Session revoked.', 'success')
+      useToastStore.getState().show(t("Session revoked."), 'success')
     },
   })
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>Active sessions</DialogTitle>
+      <DialogTitle>{t("Active sessions")}</DialogTitle>
       <DialogContent>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-          Devices currently signed in to your Dukani account.
+          {t("Devices currently signed in to your Dukani account.")}
         </Typography>
         <List disablePadding>
           {query.data?.map((session) => (
@@ -55,17 +56,17 @@ export function SessionsDialog({ open, onClose }: { open: boolean; onClose: () =
               <ListItemText
                 primary={
                   <>
-                    {session.name} {session.is_current && <Chip label="This device" size="small" color="success" sx={{ ml: 1 }} />}
+                    {session.name} {session.is_current && <Chip label={t("This device")} size="small" color="success" sx={{ ml: 1 }} />}
                   </>
                 }
-                secondary={session.last_used_at ? `Last used ${new Date(session.last_used_at).toLocaleString()}` : 'Never used'}
+                secondary={session.last_used_at ? t('Last used {when}', { when: new Date(session.last_used_at).toLocaleString() }) : t("Never used")}
               />
             </ListItem>
           ))}
         </List>
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2 }}>
-        <Button onClick={onClose}>Close</Button>
+        <Button onClick={onClose}>{t("Close")}</Button>
       </DialogActions>
     </Dialog>
   )

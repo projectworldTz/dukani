@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { t } from '../i18n'
 
 export type ToastSeverity = 'success' | 'error' | 'info' | 'warning'
 
@@ -19,6 +20,6 @@ let nextId = 1
 export const useToastStore = create<ToastState>()((set) => ({
   toasts: [],
   show: (message, severity = 'info') =>
-    set((state) => ({ toasts: [...state.toasts, { id: nextId++, message, severity }] })),
+    set((state) => ({ toasts: [...state.toasts, { id: nextId++, message: t(message), severity }] })),
   dismiss: (id) => set((state) => ({ toasts: state.toasts.filter((t) => t.id !== id) })),
 }))

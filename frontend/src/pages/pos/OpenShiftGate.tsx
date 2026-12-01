@@ -6,6 +6,7 @@ import { branchesApi } from '../../api/endpoints/branches'
 import { shiftsApi } from '../../api/endpoints/shifts'
 import { useAuthStore } from '../../stores/authStore'
 
+import { t } from '../../i18n'
 /** Gates the POS screen behind an open cashier shift — spec §28: sell only after
  * opening a shift with a declared opening cash float. */
 export function OpenShiftGate({ children }: { children: (branchId: number, shiftId: number) => ReactNode }) {
@@ -26,14 +27,14 @@ export function OpenShiftGate({ children }: { children: (branchId: number, shift
   const openMutation = useMutation({
     mutationFn: () => shiftsApi.open(Number(branchId), Number(openingCash || 0)),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['shift', 'current'] }),
-    meta: { successMessage: 'Shift started — happy selling!' },
+    meta: { successMessage: t("Shift started — happy selling!") },
   })
 
   if (shiftQuery.isLoading || branchesQuery.isLoading) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 2, py: 10 }}>
         <CircularProgress size={28} />
-        <Typography color="text.secondary">Getting the till ready…</Typography>
+        <Typography color="text.secondary">{t("Getting the till ready…")}</Typography>
       </Box>
     )
   }
@@ -49,14 +50,14 @@ export function OpenShiftGate({ children }: { children: (branchId: number, shift
           <PointOfSale sx={{ fontSize: 32 }} />
         </Box>
         <Typography variant="h5" sx={{ fontWeight: 800 }} gutterBottom>
-          Start your shift
+          {t("Start your shift")}
         </Typography>
         <Typography color="text.secondary" sx={{ mb: 3 }}>
-          How much cash is in the drawer right now? At the end of the day we'll help you check it adds up.
+          {t("How much cash is in the drawer right now? At the end of the day we'll help you check it adds up.")}
         </Typography>
         <Stack spacing={2} sx={{ textAlign: 'left' }}>
           {!autoBranchId && (
-            <TextField select label="Which branch are you selling at?" value={pickedBranchId} onChange={(e) => setPickedBranchId(Number(e.target.value))}>
+            <TextField select label={t("Which branch are you selling at?")} value={pickedBranchId} onChange={(e) => setPickedBranchId(Number(e.target.value))}>
               {branches.map((b) => (
                 <MenuItem key={b.id} value={b.id}>
                   {b.name}
@@ -65,7 +66,7 @@ export function OpenShiftGate({ children }: { children: (branchId: number, shift
             </TextField>
           )}
           <TextField
-            label="Cash in drawer"
+            label={t("Cash in drawer")}
             type="number"
             value={openingCash}
             placeholder="0"
@@ -74,11 +75,11 @@ export function OpenShiftGate({ children }: { children: (branchId: number, shift
             onKeyDown={(e) => {
               if (e.key === 'Enter' && branchId) openMutation.mutate()
             }}
-            helperText="Leave empty if the drawer is empty."
+            helperText={t("Leave empty if the drawer is empty.")}
             slotProps={{ input: { startAdornment: <InputAdornment position="start">{currency}</InputAdornment> }, htmlInput: { min: 0 } }}
           />
           <Button variant="contained" size="large" disabled={!branchId} loading={openMutation.isPending} onClick={() => openMutation.mutate()} sx={{ py: 1.5, fontSize: 16 }}>
-            Start selling
+            {t("Start selling")}
           </Button>
         </Stack>
       </Paper>

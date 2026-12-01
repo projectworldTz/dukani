@@ -15,6 +15,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { rbacApi } from '../../api/endpoints/rbac'
 
+import { t } from '../../i18n'
 export function RolesPage() {
   const queryClient = useQueryClient()
   const [activeRoleId, setActiveRoleId] = useState<number | null>(null)
@@ -26,13 +27,13 @@ export function RolesPage() {
     mutationFn: ({ roleId, permissions }: { roleId: number; permissions: string[] }) =>
       rbacApi.updatePermissions(roleId, permissions),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['roles'] }),
-    meta: { successMessage: 'Permissions updated.' },
+    meta: { successMessage: t("Permissions updated.") },
   })
 
   const limitMutation = useMutation({
     mutationFn: ({ roleId, key, value }: { roleId: number; key: string; value: number }) => rbacApi.setLimit(roleId, key, value),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['roles'] }),
-    meta: { successMessage: 'Approval limit updated.' },
+    meta: { successMessage: t("Approval limit updated.") },
   })
 
   const roles = rolesQuery.data ?? []
@@ -51,10 +52,10 @@ export function RolesPage() {
   return (
     <Box>
       <Typography variant="h5" sx={{ fontWeight: 800 }} gutterBottom>
-        Roles & Permissions
+        {t("Roles & Permissions")}
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-        Customize exactly what each role can access. The Business Owner role always has full access and can't be edited.
+        {t("Customize exactly what each role can access. The Business Owner role always has full access and can't be edited.")}
       </Typography>
 
       <Tabs value={role?.id ?? false} onChange={(_, v) => setActiveRoleId(v)} sx={{ mb: 2 }}>
@@ -66,7 +67,7 @@ export function RolesPage() {
       {role && (
         <Stack spacing={3}>
           {role.is_protected && (
-            <Chip icon={<Lock fontSize="small" />} label="Protected — always has every permission" color="primary" variant="outlined" sx={{ width: 'fit-content' }} />
+            <Chip icon={<Lock fontSize="small" />} label={t("Protected — always has every permission")} color="primary" variant="outlined" sx={{ width: 'fit-content' }} />
           )}
 
           {catalogQuery.data &&
@@ -103,10 +104,10 @@ export function RolesPage() {
           {!role.is_protected && (
             <Paper variant="outlined" sx={{ p: 2 }}>
               <Typography variant="subtitle2" sx={{ fontWeight: 700 }} gutterBottom>
-                Approval limits
+                {t("Approval limits")}
               </Typography>
               <TextField
-                label="Max discount %"
+                label={t("Max discount %")}
                 type="number"
                 size="small"
                 defaultValue={discountLimit}
@@ -116,7 +117,7 @@ export function RolesPage() {
                     limitMutation.mutate({ roleId: role.id, key: 'max_discount_percent', value })
                   }
                 }}
-                helperText="Leave blank for no cap. E.g. 10 = Manager can approve up to 10% off."
+                helperText={t("Leave blank for no cap. E.g. 10 = Manager can approve up to 10% off.")}
                 sx={{ width: '100%', maxWidth: 320 }}
               />
             </Paper>

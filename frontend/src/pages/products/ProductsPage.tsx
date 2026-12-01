@@ -51,6 +51,7 @@ import { ProductFormDialog } from './ProductFormDialog'
 import { StockDialog, type StockAction } from './StockDialog'
 import { StockHistoryDialog } from './StockHistoryDialog'
 
+import { t } from '../../i18n'
 type StockFilter = 'all' | 'low' | 'out' | 'expiring' | 'expired'
 
 /** Units that can actually be sold — expired medicine doesn't count. */
@@ -60,8 +61,8 @@ const sellable = (p: Product) => Math.max(0, (p.available_stock ?? 0) - (p.expir
 function MedicineBadges({ product }: { product: Product }) {
   return (
     <>
-      {product.requires_prescription && <Chip label="Rx" size="small" color="primary" sx={{ height: 20, fontSize: 11, fontWeight: 800, ml: 0.75 }} />}
-      {product.is_controlled && <Chip label="CD" size="small" color="error" sx={{ height: 20, fontSize: 11, fontWeight: 800, ml: 0.5 }} title="Controlled drug" />}
+      {product.requires_prescription && <Chip label={t("Rx")} size="small" color="primary" sx={{ height: 20, fontSize: 11, fontWeight: 800, ml: 0.75 }} />}
+      {product.is_controlled && <Chip label={t("CD")} size="small" color="error" sx={{ height: 20, fontSize: 11, fontWeight: 800, ml: 0.5 }} title={t("Controlled drug")} />}
     </>
   )
 }
@@ -74,9 +75,9 @@ function ExpiryChip({ date }: { date?: string | null }) {
 
 function StockBadge({ product }: { product: Product }) {
   const qty = sellable(product)
-  if (qty <= 0) return <Chip label="Out of stock" size="small" color="error" />
-  if (qty <= (product.reorder_level ?? 0)) return <Chip label="Low stock" size="small" color="warning" />
-  return <Chip label="In stock" size="small" color="success" variant="outlined" />
+  if (qty <= 0) return <Chip label={t("Out of stock")} size="small" color="error" />
+  if (qty <= (product.reorder_level ?? 0)) return <Chip label={t("Low stock")} size="small" color="warning" />
+  return <Chip label={t("In stock")} size="small" color="success" variant="outlined" />
 }
 
 function useDebounced<T>(value: T, delay = 300) {
@@ -98,7 +99,7 @@ export function ProductsPage() {
   const advanced = !!user?.business?.advanced_features
   const { branchId: defaultBranchId, branches, isMultiBranch } = useActiveBranch()
   const { isPharmacy, isButchery } = usePlatform()
-  const noun = isPharmacy ? 'medicine' : 'product'
+  const noun = isPharmacy ? t('medicine') : t('product')
   const [batchesProduct, setBatchesProduct] = useState<Product | null>(null)
 
   const [searchParams, setSearchParams] = useSearchParams()
@@ -182,7 +183,7 @@ export function ProductsPage() {
       a.download = 'products.csv'
       a.click()
     },
-    meta: { successMessage: 'Export ready.' },
+    meta: { successMessage: t("Export ready.") },
   })
   const importMutation = useMutation({
     mutationFn: (file: File) => productsApi.importCsv(file),
@@ -208,14 +209,14 @@ export function ProductsPage() {
       {canAdjust && (
         <>
           <Button size="small" variant="contained" disableElevation startIcon={<AddBox />} onClick={() => openStock('add', product)}>
-            {isPharmacy ? 'Receive' : 'Add stock'}
+            {isPharmacy ? t("Receive") : t("Add stock")}
           </Button>
           <Button size="small" variant="outlined" startIcon={<FactCheck />} onClick={() => openStock('count', product)} sx={{ display: { xs: 'none', sm: 'inline-flex' } }}>
-            Fix count
+            {t("Fix count")}
           </Button>
         </>
       )}
-      <IconButton aria-label="More actions" onClick={(e) => setRowMenu({ anchor: e.currentTarget, product })}>
+      <IconButton aria-label={t("More actions")} onClick={(e) => setRowMenu({ anchor: e.currentTarget, product })}>
         <MoreVert />
       </IconButton>
     </Stack>
@@ -226,17 +227,17 @@ export function ProductsPage() {
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ justifyContent: 'space-between', alignItems: { xs: 'stretch', sm: 'center' }, mb: 2.5 }}>
         <Box>
           <Typography variant="h5" sx={{ fontWeight: 800 }}>
-            {isPharmacy ? 'Medicines' : 'Products & Stock'}
+            {isPharmacy ? t("Medicines") : t("Products & Stock")}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            {isPharmacy ? 'Every medicine you stock, with batches and expiry dates.' : 'Everything you sell, and how many you have left.'}
+            {isPharmacy ? t("Every medicine you stock, with batches and expiry dates.") : t("Everything you sell, and how many you have left.")}
           </Typography>
         </Box>
         <Stack direction="row" spacing={1}>
           <Button variant="contained" size="large" startIcon={<Add />} onClick={openAdd} sx={{ flexGrow: { xs: 1, sm: 0 } }}>
-            Add {noun}
+            {t('Add {noun}', { noun })}
           </Button>
-          <IconButton aria-label="More options" onClick={(e) => setPageMenu(e.currentTarget)} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+          <IconButton aria-label={t("More options")} onClick={(e) => setPageMenu(e.currentTarget)} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
             <MoreVert />
           </IconButton>
         </Stack>
@@ -244,8 +245,8 @@ export function ProductsPage() {
 
       {importResult && (
         <Alert severity={importResult.errors.length ? 'warning' : 'success'} onClose={() => setImportResult(null)} sx={{ mb: 2 }}>
-          Imported {importResult.created} product(s).
-          {importResult.errors.length > 0 && ` ${importResult.errors.length} row(s) skipped: ${importResult.errors.join('; ')}`}
+          {t("Imported")} {importResult.created} {t("product(s).")}
+          {importResult.errors.length > 0 && t(' {n} row(s) skipped: {errors}', { n: importResult.errors.length, errors: importResult.errors.join('; ') })}
         </Alert>
       )}
 
@@ -263,19 +264,19 @@ export function ProductsPage() {
           allowScrollButtonsMobile
           sx={{ px: 1, borderBottom: '1px solid', borderColor: 'divider', '& .MuiTab-root': { textTransform: 'none', fontWeight: 700, minHeight: 52 } }}
         >
-          <Tab value="all" label={isMobile ? 'All' : isPharmacy ? 'All medicines' : 'All products'} />
-          <Tab value="low" label={<Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}><span>{isMobile ? 'Low' : 'Low stock'}</span>{lowCount > 0 && <Chip label={lowCount} size="small" color="warning" />}</Stack>} />
-          <Tab value="out" label={<Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}><span>{isMobile ? 'Out' : 'Out of stock'}</span>{outCount > 0 && <Chip label={outCount} size="small" color="error" />}</Stack>} />
+          <Tab value="all" label={isMobile ? t("All") : isPharmacy ? t("All medicines") : t("All products")} />
+          <Tab value="low" label={<Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}><span>{isMobile ? t("Low") : t("Low stock")}</span>{lowCount > 0 && <Chip label={lowCount} size="small" color="warning" />}</Stack>} />
+          <Tab value="out" label={<Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}><span>{isMobile ? t("Out") : t("Out of stock")}</span>{outCount > 0 && <Chip label={outCount} size="small" color="error" />}</Stack>} />
           {isPharmacy && (
-            <Tab value="expiring" label={<Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}><span>{isMobile ? 'Expiring' : 'Expiring soon'}</span>{expiringCount > 0 && <Chip label={expiringCount} size="small" color="warning" />}</Stack>} />
+            <Tab value="expiring" label={<Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}><span>{isMobile ? t("Expiring") : t("Expiring soon")}</span>{expiringCount > 0 && <Chip label={expiringCount} size="small" color="warning" />}</Stack>} />
           )}
           {isPharmacy && (
-            <Tab value="expired" label={<Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}><span>Expired</span>{expiredCount > 0 && <Chip label={expiredCount} size="small" color="error" />}</Stack>} />
+            <Tab value="expired" label={<Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}><span>{t("Expired")}</span>{expiredCount > 0 && <Chip label={expiredCount} size="small" color="error" />}</Stack>} />
           )}
         </Tabs>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ p: 1.5 }}>
           <TextField
-            placeholder={isPharmacy ? 'Search by brand or generic name, or scan a barcode…' : 'Search by name or scan a barcode…'}
+            placeholder={isPharmacy ? t("Search by brand or generic name, or scan a barcode…") : t("Search by name or scan a barcode…")}
             value={search}
             onChange={(e) => {
               setSearch(e.target.value)
@@ -286,7 +287,7 @@ export function ProductsPage() {
             slotProps={{ input: { startAdornment: <InputAdornment position="start"><Search /></InputAdornment> } }}
           />
           {advanced && isMultiBranch && (
-            <TextField select size="small" label="Branch" value={branchId ?? ''} onChange={(e) => {
+            <TextField select size="small" label={t("Branch")} value={branchId ?? ''} onChange={(e) => {
                 setSelectedBranch(Number(e.target.value))
                 setPage(1)
               }} sx={{ minWidth: 200 }}>
@@ -305,27 +306,27 @@ export function ProductsPage() {
           {isPharmacy ? <Medication sx={{ fontSize: 56, color: 'text.disabled', mb: 1 }} /> : <Inventory2 sx={{ fontSize: 56, color: 'text.disabled', mb: 1 }} />}
           <Typography variant="h6" sx={{ fontWeight: 700 }}>
             {debouncedSearch
-              ? `No ${noun}s match your search`
+              ? t('No {noun}s match your search', { noun })
               : filter === 'all'
-                ? `No ${noun}s yet`
+                ? t('No {noun}s yet', { noun })
                 : filter === 'low'
-                  ? 'Nothing is running low'
+                  ? t("Nothing is running low")
                   : filter === 'out'
-                    ? 'Nothing is out of stock'
+                    ? t("Nothing is out of stock")
                     : filter === 'expiring'
-                      ? 'Nothing expires in the next 90 days'
-                      : 'No expired stock'}
+                      ? t("Nothing expires in the next 90 days")
+                      : t("No expired stock")}
           </Typography>
           <Typography color="text.secondary" sx={{ mb: 2 }}>
             {filter === 'all' && !debouncedSearch
               ? isPharmacy
-                ? 'Add each medicine with its batch number and expiry date.'
-                : 'Add the things you sell. It only takes a few seconds per product.'
-              : 'Great — keep it up!'}
+                ? t("Add each medicine with its batch number and expiry date.")
+                : t("Add the things you sell. It only takes a few seconds per product.")
+              : t("Great — keep it up!")}
           </Typography>
           {filter === 'all' && !debouncedSearch && (
             <Button variant="contained" size="large" startIcon={<Add />} onClick={openAdd}>
-              Add your first {noun}
+              {t('Add your first {noun}', { noun })}
             </Button>
           )}
         </Paper>
@@ -363,7 +364,7 @@ export function ProductsPage() {
                     <StockBadge product={product} />
                     {(product.expired_stock ?? 0) > 0 && (
                       <Typography variant="caption" color="error" sx={{ display: 'block', fontWeight: 600 }}>
-                        +{product.expired_stock} expired
+                        +{product.expired_stock} {t("expired")}
                       </Typography>
                     )}
                   </Box>
@@ -377,11 +378,11 @@ export function ProductsPage() {
             <Box component="table" sx={{ width: '100%', borderCollapse: 'collapse', '& th, & td': { px: 2, py: 1.5, borderBottom: '1px solid', borderColor: 'divider', textAlign: 'left' }, '& th': { fontSize: 13, color: 'text.secondary', fontWeight: 700, bgcolor: 'grey.50' }, '& tbody tr:hover': { bgcolor: 'action.hover' }, '& tbody tr:last-of-type td': { borderBottom: 0 } }}>
               <thead>
                 <tr>
-                  <th>{isPharmacy ? 'Medicine' : 'Product'}</th>
-                  <th style={{ textAlign: 'right' }}>Price</th>
-                  <th style={{ textAlign: 'right' }}>{isPharmacy ? 'Can sell' : 'In stock'}</th>
-                  {isPharmacy && <th>Next expiry</th>}
-                  <th>Status</th>
+                  <th>{isPharmacy ? t("Medicine") : t("Product")}</th>
+                  <th style={{ textAlign: 'right' }}>{t("Price")}</th>
+                  <th style={{ textAlign: 'right' }}>{isPharmacy ? t("Can sell") : t("In stock")}</th>
+                  {isPharmacy && <th>{t("Next expiry")}</th>}
+                  <th>{t("Status")}</th>
                   <th />
                 </tr>
               </thead>
@@ -399,9 +400,9 @@ export function ProductsPage() {
                     </td>
                     <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                       <Typography sx={{ fontWeight: 600 }}>{money(product.selling_price)}{isWeighed(product) ? ' /kg' : ''}</Typography>
-                      <Tooltip title="Buying price">
+                      <Tooltip title={t("Buying price")}>
                         <Typography variant="caption" color="text.secondary">
-                          cost {Number(product.cost_price).toLocaleString()}
+                          {t("cost")} {Number(product.cost_price).toLocaleString()}
                         </Typography>
                       </Tooltip>
                     </td>
@@ -411,7 +412,7 @@ export function ProductsPage() {
                       </Typography>
                       {(product.expired_stock ?? 0) > 0 && (
                         <Typography variant="caption" color="error" sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
-                          +{product.expired_stock} expired
+                          +{product.expired_stock} {t("expired")}
                         </Typography>
                       )}
                     </td>
@@ -447,7 +448,7 @@ export function ProductsPage() {
             sx={{ display: { sm: 'none' } }}
           >
             <ListItemIcon><FactCheck fontSize="small" /></ListItemIcon>
-            Fix count
+            {t("Fix count")}
           </MenuItem>
         )}
         {canAdjust && (
@@ -458,7 +459,7 @@ export function ProductsPage() {
             }}
           >
             <ListItemIcon><IndeterminateCheckBox fontSize="small" /></ListItemIcon>
-            {isPharmacy ? 'Remove expired / damaged' : isButchery ? 'Record waste / spoilage' : 'Remove damaged / lost'}
+            {isPharmacy ? t("Remove expired / damaged") : isButchery ? t("Record waste / spoilage") : t("Remove damaged / lost")}
           </MenuItem>
         )}
         {isPharmacy && (
@@ -469,7 +470,7 @@ export function ProductsPage() {
             }}
           >
             <ListItemIcon><Layers fontSize="small" /></ListItemIcon>
-            Batches & expiry dates
+            {t("Batches & expiry dates")}
           </MenuItem>
         )}
         <MenuItem
@@ -479,7 +480,7 @@ export function ProductsPage() {
           }}
         >
           <ListItemIcon><History fontSize="small" /></ListItemIcon>
-          Stock history
+          {t("Stock history")}
         </MenuItem>
         <MenuItem
           onClick={() => {
@@ -489,7 +490,7 @@ export function ProductsPage() {
           }}
         >
           <ListItemIcon><Edit fontSize="small" /></ListItemIcon>
-          Edit product
+          {t("Edit product")}
         </MenuItem>
         <MenuItem
           onClick={() => {
@@ -498,14 +499,14 @@ export function ProductsPage() {
           }}
         >
           <ListItemIcon><QrCode2 fontSize="small" /></ListItemIcon>
-          Print barcode label
+          {t("Print barcode label")}
         </MenuItem>
       </Menu>
 
       <Menu anchorEl={pageMenu} open={!!pageMenu} onClose={() => setPageMenu(null)}>
         <MenuItem component="label">
           <ListItemIcon><Upload fontSize="small" /></ListItemIcon>
-          Import products from CSV
+          {t("Import products from CSV")}
           <input
             type="file"
             hidden
@@ -525,7 +526,7 @@ export function ProductsPage() {
           }}
         >
           <ListItemIcon><Download fontSize="small" /></ListItemIcon>
-          Export products to CSV
+          {t("Export products to CSV")}
         </MenuItem>
         <MenuItem
           disabled={products.length === 0}
@@ -535,7 +536,7 @@ export function ProductsPage() {
           }}
         >
           <ListItemIcon><QrCode2 fontSize="small" /></ListItemIcon>
-          Print labels for this page
+          {t("Print labels for this page")}
         </MenuItem>
       </Menu>
 

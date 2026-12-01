@@ -2,6 +2,7 @@ import { StorefrontRounded } from '@mui/icons-material'
 import { Box, Button, Paper, Typography } from '@mui/material'
 import { Link } from 'react-router-dom'
 
+import { t } from '../i18n'
 export function NotFoundPage() {
   return (
     <Box
@@ -38,7 +39,7 @@ export function NotFoundPage() {
           404
         </Typography>
         <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
-          This page doesn't exist, or you don't have access to it.
+          {t("This page doesn't exist, or you don't have access to it.")}
         </Typography>
         <Button
           component={Link}
@@ -51,7 +52,7 @@ export function NotFoundPage() {
             '&:hover': { background: 'linear-gradient(135deg, #1D4ED8 0%, #2563EB 100%)' },
           }}
         >
-          Go back home
+          {t("Go back home")}
         </Button>
       </Paper>
     </Box>

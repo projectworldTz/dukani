@@ -9,13 +9,14 @@ import { PlatformThemeProvider } from './app/PlatformThemeProvider'
 import './index.css'
 import { useToastStore } from './stores/toastStore'
 
+import { t } from './i18n'
 registerSW({
   immediate: true,
   onNeedRefresh() {
-    useToastStore.getState().show('A new version of Dukani is ready — refresh to update.', 'info')
+    useToastStore.getState().show(t('A new version of Dukani is ready — refresh to update.'), 'info')
   },
   onOfflineReady() {
-    useToastStore.getState().show('Dukani is installed. An internet connection is still needed for sales and data.', 'success')
+    useToastStore.getState().show(t('Dukani is installed. An internet connection is still needed for sales and data.'), 'success')
   },
 })
 

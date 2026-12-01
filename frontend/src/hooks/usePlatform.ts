@@ -1,5 +1,6 @@
 import { useAuthStore } from '../stores/authStore'
 
+import { t } from '../i18n'
 /**
  * Which product the signed-in business is using. Pharmacy & Health businesses get the
  * pharmacy platform (medicines, batches & expiry, prescriptions, controlled drugs);
@@ -16,9 +17,9 @@ export function usePlatform() {
     isButchery,
     /** Words that change between platforms, so screens read naturally for each trade. */
     terms: isPharmacy
-      ? { product: 'medicine', products: 'Medicines', productsPath: '/medicines', sell: 'Dispense', brand: 'Pharmacy' }
+      ? { product: t('medicine'), products: t('Medicines'), productsPath: '/medicines', sell: t('Dispense'), brand: t('Pharmacy') }
       : isButchery
-        ? { product: 'product', products: 'Products', productsPath: '/products', sell: 'Sell', brand: 'Butchery' }
-        : { product: 'product', products: 'Products', productsPath: '/products', sell: 'Sell', brand: 'POS' },
+        ? { product: t('product'), products: t('Products'), productsPath: '/products', sell: t('Sell'), brand: t('Butchery') }
+        : { product: t('product'), products: t('Products'), productsPath: '/products', sell: t('Sell'), brand: 'POS' },
   }
 }

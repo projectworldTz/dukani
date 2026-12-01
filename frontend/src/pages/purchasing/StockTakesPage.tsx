@@ -28,6 +28,7 @@ import { productsApi } from '../../api/endpoints/products'
 import { stockTakesApi } from '../../api/endpoints/stockOps'
 import { useAuthStore } from '../../stores/authStore'
 
+import { t } from '../../i18n'
 const STATUS_COLORS: Record<string, 'default' | 'info' | 'success' | 'error'> = {
   draft: 'default',
   submitted: 'info',
@@ -55,17 +56,17 @@ export function StockTakesPage() {
       setSelectedProducts([])
       setDetailId(result.id)
     },
-    meta: { successMessage: 'Stock count started.' },
+    meta: { successMessage: t("Stock count started.") },
   })
 
   return (
     <Box>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ justifyContent: 'space-between', alignItems: { xs: 'stretch', sm: 'center' }, mb: 3 }}>
         <Typography variant="h5" sx={{ fontWeight: 800 }}>
-          Stock Taking
+          {t("Stock Taking")}
         </Typography>
         <Button variant="contained" startIcon={<Add />} onClick={() => setCreateOpen(true)}>
-          New count
+          {t("New count")}
         </Button>
       </Stack>
 
@@ -73,9 +74,9 @@ export function StockTakesPage() {
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>Branch</TableCell>
-              <TableCell>Status</TableCell>
-              <TableCell>Created</TableCell>
+              <TableCell>{t("Branch")}</TableCell>
+              <TableCell>{t("Status")}</TableCell>
+              <TableCell>{t("Created")}</TableCell>
               <TableCell />
             </TableRow>
           </TableHead>
@@ -95,10 +96,10 @@ export function StockTakesPage() {
       </Paper>
 
       <Dialog open={createOpen} onClose={() => setCreateOpen(false)} maxWidth="xs" fullWidth>
-        <DialogTitle>New stock count</DialogTitle>
+        <DialogTitle>{t("New stock count")}</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ mt: 1 }}>
-            <TextField select label="Branch" value={branchId} onChange={(e) => setBranchId(Number(e.target.value))} fullWidth>
+            <TextField select label={t("Branch")} value={branchId} onChange={(e) => setBranchId(Number(e.target.value))} fullWidth>
               {branchesQuery.data?.map((b) => (
                 <MenuItem key={b.id} value={b.id}>
                   {b.name}
@@ -106,7 +107,7 @@ export function StockTakesPage() {
               ))}
             </TextField>
             <Typography variant="body2" sx={{ fontWeight: 600 }}>
-              Products to count
+              {t("Products to count")}
             </Typography>
             <FormGroup sx={{ maxHeight: 300, overflowY: 'auto' }}>
               {productsQuery.data?.data.map((p) => (
@@ -127,14 +128,14 @@ export function StockTakesPage() {
           </Stack>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={() => setCreateOpen(false)}>Cancel</Button>
+          <Button onClick={() => setCreateOpen(false)}>{t("Cancel")}</Button>
           <Button
             variant="contained"
             disabled={!branchId || selectedProducts.length === 0}
             loading={createMutation.isPending}
             onClick={() => createMutation.mutate()}
           >
-            Start count
+            {t("Start count")}
           </Button>
         </DialogActions>
       </Dialog>
@@ -157,7 +158,7 @@ function StockTakeDetailDialog({ id, canApprove, onClose }: { id: number; canApp
         Object.entries(counts).map(([itemId, counted_quantity]) => ({ item_id: Number(itemId), counted_quantity })),
       ),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['stock-takes', id] }),
-    meta: { successMessage: 'Counts saved.' },
+    meta: { successMessage: t("Counts saved.") },
   })
 
   const submitMutation = useMutation({
@@ -166,7 +167,7 @@ function StockTakeDetailDialog({ id, canApprove, onClose }: { id: number; canApp
       queryClient.invalidateQueries({ queryKey: ['stock-takes'] })
       queryClient.invalidateQueries({ queryKey: ['stock-takes', id] })
     },
-    meta: { successMessage: 'Stock count submitted for approval.' },
+    meta: { successMessage: t("Stock count submitted for approval.") },
   })
 
   const approveMutation = useMutation({
@@ -175,7 +176,7 @@ function StockTakeDetailDialog({ id, canApprove, onClose }: { id: number; canApp
       queryClient.invalidateQueries({ queryKey: ['stock-takes'] })
       queryClient.invalidateQueries({ queryKey: ['stock-takes', id] })
     },
-    meta: { successMessage: 'Variances approved.' },
+    meta: { successMessage: t("Variances approved.") },
   })
 
   const stockTake = query.data
@@ -184,7 +185,7 @@ function StockTakeDetailDialog({ id, canApprove, onClose }: { id: number; canApp
   return (
     <Dialog open onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle>
-        Stock count — {stockTake?.branch?.name}
+        {t("Stock count —")} {stockTake?.branch?.name}
         <Chip label={stockTake?.status} size="small" sx={{ ml: 1 }} />
       </DialogTitle>
       <DialogContent>
@@ -192,10 +193,10 @@ function StockTakeDetailDialog({ id, canApprove, onClose }: { id: number; canApp
           <Table size="small">
             <TableHead>
               <TableRow>
-                <TableCell>Product</TableCell>
-                <TableCell align="right">System qty</TableCell>
-                <TableCell align="right">Counted</TableCell>
-                <TableCell align="right">Variance</TableCell>
+                <TableCell>{t("Product")}</TableCell>
+                <TableCell align="right">{t("System qty")}</TableCell>
+                <TableCell align="right">{t("Counted")}</TableCell>
+                <TableCell align="right">{t("Variance")}</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -232,20 +233,20 @@ function StockTakeDetailDialog({ id, canApprove, onClose }: { id: number; canApp
         )}
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2 }}>
-        <Button onClick={onClose}>Close</Button>
+        <Button onClick={onClose}>{t("Close")}</Button>
         {stockTake?.status === 'draft' && (
           <>
             <Button loading={saveMutation.isPending} onClick={() => saveMutation.mutate()}>
-              Save counts
+              {t("Save counts")}
             </Button>
             <Button variant="outlined" disabled={!allCounted} loading={submitMutation.isPending} onClick={() => submitMutation.mutate()}>
-              Submit
+              {t("Submit")}
             </Button>
           </>
         )}
         {stockTake?.status === 'submitted' && canApprove && (
           <Button variant="contained" loading={approveMutation.isPending} onClick={() => approveMutation.mutate()}>
-            Approve variances
+            {t("Approve variances")}
           </Button>
         )}
       </DialogActions>

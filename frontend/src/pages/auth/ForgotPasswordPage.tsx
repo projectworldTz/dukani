@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom'
 import { z } from 'zod'
 import { authApi } from '../../api/endpoints/auth'
 
+import { t } from '../../i18n'
 const schema = z.object({ email: z.string().email() })
 type FormValues = z.infer<typeof schema>
 
@@ -52,15 +53,15 @@ export function ForgotPasswordPage() {
             <StorefrontRounded sx={{ color: '#0B1A3A', fontSize: 20 }} />
           </Box>
           <Typography variant="h6" sx={{ fontWeight: 800 }}>
-            Dukani
+            {t("Dukani")}
           </Typography>
         </Box>
 
         <Typography variant="h5" sx={{ fontWeight: 800, mb: 0.5 }}>
-          Forgot your password?
+          {t("Forgot your password?")}
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-          Enter your account email and we'll send you a link to reset it.
+          {t("Enter your account email and we'll send you a link to reset it.")}
         </Typography>
 
         {mutation.isSuccess ? (
@@ -68,7 +69,7 @@ export function ForgotPasswordPage() {
         ) : (
           <form onSubmit={handleSubmit((data) => mutation.mutate(data))}>
             <Stack spacing={2}>
-              <TextField label="Email" type="email" fullWidth autoFocus {...register('email')} error={!!errors.email} helperText={errors.email?.message} />
+              <TextField label={t("Email")} type="email" fullWidth autoFocus {...register('email')} error={!!errors.email} helperText={errors.email?.message} />
               <Button
                 type="submit"
                 variant="contained"
@@ -83,7 +84,7 @@ export function ForgotPasswordPage() {
                   '&:hover': { background: 'linear-gradient(135deg, #1D4ED8 0%, #2563EB 100%)' },
                 }}
               >
-                Send reset link
+                {t("Send reset link")}
               </Button>
             </Stack>
           </form>
@@ -91,7 +92,7 @@ export function ForgotPasswordPage() {
 
         <Typography variant="body2" sx={{ mt: 3, textAlign: 'center' }} color="text.secondary">
           <Link to="/login" style={{ color: '#2563EB', fontWeight: 600, textDecoration: 'none' }}>
-            Back to sign in
+            {t("Back to sign in")}
           </Link>
         </Typography>
       </Paper>

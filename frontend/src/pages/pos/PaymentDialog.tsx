@@ -20,6 +20,7 @@ import { useMemo, useState } from 'react'
 import type { PaymentMethod } from '../../types'
 import { money, quickCashAmounts } from './posUtils'
 
+import { t } from '../../i18n'
 export interface PaymentLine {
   payment_method_id: number
   amount: number
@@ -85,7 +86,7 @@ export function PaymentDialog({ open, grandTotal, currency, paymentMethods, subm
     <Dialog open={open} onClose={submitting ? undefined : onClose} maxWidth="sm" fullWidth fullScreen={fullScreen}>
       <Box sx={{ px: 3, pt: 3, pb: 2, bgcolor: 'primary.main', color: 'primary.contrastText' }}>
         <Typography variant="body2" sx={{ opacity: 0.85 }}>
-          Amount to pay
+          {t("Amount to pay")}
         </Typography>
         <Typography sx={{ fontWeight: 850, fontSize: { xs: '2.2rem', sm: '2.8rem' }, lineHeight: 1.1, overflowWrap: 'anywhere' }}>
           {currency} {money(grandTotal)}
@@ -93,7 +94,7 @@ export function PaymentDialog({ open, grandTotal, currency, paymentMethods, subm
       </Box>
       <DialogContent sx={{ pt: 2.5 }}>
         <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 700 }}>
-          How is the customer paying?
+          {t("How is the customer paying?")}
         </Typography>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: `repeat(${Math.min(paymentMethods.length, 4)}, 1fr)` }, gap: 1, mb: 2.5 }}>
           {paymentMethods.map((method) => {
@@ -132,7 +133,7 @@ export function PaymentDialog({ open, grandTotal, currency, paymentMethods, subm
               <Stack key={index} spacing={1}>
                 <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ alignItems: { xs: 'stretch', sm: 'center' } }}>
                   {splitPayment && (
-                    <TextField select label="Method" size="small" value={line.payment_method_id} onChange={(event) => updateLine(index, { payment_method_id: Number(event.target.value), reference: '' })} sx={{ minWidth: { sm: 150 } }}>
+                    <TextField select label={t("Method")} size="small" value={line.payment_method_id} onChange={(event) => updateLine(index, { payment_method_id: Number(event.target.value), reference: '' })} sx={{ minWidth: { sm: 150 } }}>
                       {paymentMethods.map((item) => (
                         <MenuItem key={item.id} value={item.id}>
                           {item.name}
@@ -141,7 +142,7 @@ export function PaymentDialog({ open, grandTotal, currency, paymentMethods, subm
                     </TextField>
                   )}
                   <TextField
-                    label={method?.type === 'cash' ? 'Cash received' : 'Amount'}
+                    label={method?.type === 'cash' ? t("Cash received") : t("Amount")}
                     type="number"
                     autoFocus={index === 0}
                     fullWidth
@@ -160,13 +161,13 @@ export function PaymentDialog({ open, grandTotal, currency, paymentMethods, subm
                     }}
                   />
                   {lines.length > 1 && (
-                    <IconButton aria-label="Remove payment" onClick={() => setLines((previous) => previous.filter((_, i) => i !== index))} sx={{ alignSelf: { xs: 'flex-end', sm: 'center' } }}>
+                    <IconButton aria-label={t("Remove payment")} onClick={() => setLines((previous) => previous.filter((_, i) => i !== index))} sx={{ alignSelf: { xs: 'flex-end', sm: 'center' } }}>
                       <Delete />
                     </IconButton>
                   )}
                 </Stack>
                 {method && method.type !== 'cash' && (
-                  <TextField label={`${method.name} transaction ID (optional)`} size="small" value={line.reference ?? ''} onChange={(event) => updateLine(index, { reference: event.target.value })} />
+                  <TextField label={t('{method} transaction ID (optional)', { method: method.name })} size="small" value={line.reference ?? ''} onChange={(event) => updateLine(index, { reference: event.target.value })} />
                 )}
               </Stack>
             )
@@ -176,7 +177,7 @@ export function PaymentDialog({ open, grandTotal, currency, paymentMethods, subm
         {!splitPayment && lines[0] && selectedTypes[0] === 'cash' && (
           <Box sx={{ mt: 1.5 }}>
             <Typography variant="caption" color="text.secondary">
-              Customer gave:
+              {t("Customer gave:")}
             </Typography>
             <Stack direction="row" sx={{ mt: 0.5, flexWrap: 'wrap', gap: 1 }}>
               {quickCashAmounts(grandTotal).map((amount, i) => (
@@ -186,7 +187,7 @@ export function PaymentDialog({ open, grandTotal, currency, paymentMethods, subm
                   onClick={() => updateLine(0, { amount })}
                   sx={{ flex: { xs: '1 1 30%', sm: '0 0 auto' }, fontWeight: 700 }}
                 >
-                  {i === 0 ? 'Exact amount' : amount.toLocaleString()}
+                  {i === 0 ? t("Exact amount") : amount.toLocaleString()}
                 </Button>
               ))}
             </Stack>
@@ -195,7 +196,7 @@ export function PaymentDialog({ open, grandTotal, currency, paymentMethods, subm
 
         {!splitPayment && paymentMethods.length > 1 && (
           <Button startIcon={<Add />} size="small" onClick={addLine} sx={{ mt: 1.5 }}>
-            Use split payment
+            {t("Use split payment")}
           </Button>
         )}
 
@@ -203,7 +204,7 @@ export function PaymentDialog({ open, grandTotal, currency, paymentMethods, subm
           {balance > 0 && !hasNonCashOverpayment && (
             <Box sx={{ p: 2, borderRadius: 2.5, bgcolor: '#ECFDF5', border: '1px solid', borderColor: 'success.light', textAlign: 'center' }}>
               <Typography variant="body2" color="success.dark" sx={{ fontWeight: 600 }}>
-                Give change
+                {t("Give change")}
               </Typography>
               <Typography sx={{ fontWeight: 850, fontSize: '2rem', color: 'success.dark', lineHeight: 1.2 }}>
                 {currency} {money(balance)}
@@ -212,28 +213,28 @@ export function PaymentDialog({ open, grandTotal, currency, paymentMethods, subm
           )}
           {balance === 0 && (
             <Typography color="success.main" sx={{ fontWeight: 700, textAlign: 'center' }}>
-              Payment matches the total — no change.
+              {t("Payment matches the total — no change.")}
             </Typography>
           )}
           {shortfall > 0 && canUseCredit && (
             <Alert severity="info">
-              {currency} {money(shortfall)} will be recorded on {customerName}'s account.
+              {t("{amount} will be recorded on {name}'s account.", { amount: `${currency} ${money(shortfall)}`, name: customerName })}
             </Alert>
           )}
           {shortfall > 0 && !canUseCredit && (
             <Alert severity="warning">
-              Still to pay: {currency} {money(shortfall)}. Collect the rest{creditAllowed ? ` (credit available: ${currency} ${money(availableCredit)})` : ', or choose a saved customer to sell on credit'}.
+              {t("Still to pay:")} {currency} {money(shortfall)}{t(". Collect the rest")}{creditAllowed ? t(' (credit available: {amount})', { amount: `${currency} ${money(availableCredit)}` }) : t(', or choose a saved customer to sell on credit')}.
             </Alert>
           )}
-          {hasNonCashOverpayment && <Alert severity="warning">Card and mobile payments cannot be more than the amount to pay.</Alert>}
+          {hasNonCashOverpayment && <Alert severity="warning">{t("Card and mobile payments cannot be more than the amount to pay.")}</Alert>}
         </Box>
       </DialogContent>
       <DialogActions sx={{ px: { xs: 2, sm: 3 }, pb: 2.5, '& > button': { flex: { xs: '1 1 100%', sm: '0 0 auto' } } }}>
         <Button onClick={onClose} disabled={submitting} size="large">
-          Back to sale
+          {t("Back to sale")}
         </Button>
         <Button variant="contained" size="large" disabled={!canComplete || submitting} onClick={complete} loading={submitting} sx={{ px: 4, py: 1.25, fontSize: 16 }}>
-          Complete sale
+          {t("Complete sale")}
         </Button>
       </DialogActions>
     </Dialog>

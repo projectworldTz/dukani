@@ -8,6 +8,7 @@ import { useActiveBranch } from '../../hooks/useActiveBranch'
 import { useAuthStore } from '../../stores/authStore'
 import { formatQty, isWeighed } from '../../utils/quantity'
 
+import { t } from '../../i18n'
 type Draft = Record<number, { sell?: string; cost?: string }>
 
 /**
@@ -49,7 +50,7 @@ export function PriceBoardPage() {
       queryClient.invalidateQueries({ queryKey: ['products'] })
       return r
     },
-    meta: { successMessage: 'Prices updated — the till uses them now.' },
+    meta: { successMessage: t("Prices updated — the till uses them now.") },
   })
 
   const set = (id: number, key: 'sell' | 'cost', value: string) => setDraft((d) => ({ ...d, [id]: { ...d[id], [key]: value } }))
@@ -59,26 +60,26 @@ export function PriceBoardPage() {
       <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ justifyContent: 'space-between', alignItems: { sm: 'center' }, gap: 1.5, mb: 2 }}>
         <Box>
           <Typography variant="h5" sx={{ fontWeight: 800 }}>
-            Price Board
+            {t("Price Board")}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Today's prices. Change any price and press Save — the till updates straight away.
+            {t("Today's prices. Change any price and press Save — the till updates straight away.")}
           </Typography>
         </Box>
         <Stack direction="row" spacing={1}>
           {changes.length > 0 && (
             <Button startIcon={<UndoRounded />} onClick={() => setDraft({})}>
-              Undo
+              {t("Undo")}
             </Button>
           )}
           <Button variant="contained" size="large" startIcon={<SaveRounded />} disabled={changes.length === 0} loading={mutation.isPending} onClick={() => mutation.mutate()} sx={{ flexGrow: { xs: 1, sm: 0 } }}>
-            Save {changes.length > 0 ? `${changes.length} change${changes.length === 1 ? '' : 's'}` : 'prices'}
+            {t("Save")} {changes.length > 0 ? changes.length === 1 ? t('1 change') : t('{n} changes', { n: changes.length }) : 'prices'}
           </Button>
         </Stack>
       </Stack>
 
       <TextField
-        placeholder="Find a product…"
+        placeholder={t("Find a product…")}
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         size="small"
@@ -88,7 +89,7 @@ export function PriceBoardPage() {
       />
 
       {query.isLoading && <Skeleton variant="rounded" height={240} />}
-      {query.isSuccess && products.length === 0 && <Alert severity="info">No products yet. Add them under Products & Stock.</Alert>}
+      {query.isSuccess && products.length === 0 && <Alert severity="info">{t("No products yet. Add them under Products & Stock.")}</Alert>}
 
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))', xl: 'repeat(3, minmax(0, 1fr))' }, gap: 1.5 }}>
         {products.map((p) => {
@@ -106,7 +107,7 @@ export function PriceBoardPage() {
                     {p.name}
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
-                    {formatQty(p.available_stock ?? 0, isWeighed(p))} in stock
+                    {formatQty(p.available_stock ?? 0, isWeighed(p))} {t("in stock")}
                   </Typography>
                 </Box>
                 {margin !== null && <Chip size="small" label={`${margin}% margin`} color={margin < 0 ? 'error' : margin < 15 ? 'warning' : 'success'} variant="outlined" sx={{ fontWeight: 700 }} />}

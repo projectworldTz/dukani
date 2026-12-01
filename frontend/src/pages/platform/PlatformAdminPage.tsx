@@ -35,11 +35,12 @@ import { useAuthStore } from '../../stores/authStore'
 import { useToastStore } from '../../stores/toastStore'
 import { BusinessDetailDialog } from './BusinessDetailDialog'
 
+import { t } from '../../i18n'
 function LicenseCell({ expiresAt }: { expiresAt: string | null }) {
   if (!expiresAt) {
     return (
       <Typography variant="body2" color="text.secondary">
-        No license set
+        {t("No license set")}
       </Typography>
     )
   }
@@ -55,12 +56,12 @@ function LicenseCell({ expiresAt }: { expiresAt: string | null }) {
         {date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}
       </Typography>
       {expired ? (
-        <Chip label="Expired" size="small" color="error" variant="outlined" sx={{ width: 'fit-content' }} />
+        <Chip label={t("Expired")} size="small" color="error" variant="outlined" sx={{ width: 'fit-content' }} />
       ) : expiringSoon ? (
-        <Chip label={`${daysLeft} day${daysLeft === 1 ? '' : 's'} left`} size="small" color="warning" variant="outlined" sx={{ width: 'fit-content' }} />
+        <Chip label={t('{days} days left', { days: daysLeft })} size="small" color="warning" variant="outlined" sx={{ width: 'fit-content' }} />
       ) : (
         <Typography variant="caption" color="text.secondary">
-          {daysLeft} days left
+          {daysLeft} {t("days left")}
         </Typography>
       )}
     </Stack>
@@ -71,9 +72,9 @@ function LicenseCell({ expiresAt }: { expiresAt: string | null }) {
 function PlanChip({ plan, expiresAt }: { plan: string | null; expiresAt: string | null }) {
   const expired = !!expiresAt && new Date(expiresAt).getTime() <= Date.now()
   if (plan === 'trial') {
-    return <Chip size="small" label={expired ? 'Trial ended' : 'Trial'} color={expired ? 'error' : 'info'} variant={expired ? 'filled' : 'outlined'} sx={{ fontWeight: 700 }} />
+    return <Chip size="small" label={expired ? t("Trial ended") : t("Trial")} color={expired ? 'error' : 'info'} variant={expired ? 'filled' : 'outlined'} sx={{ fontWeight: 700 }} />
   }
-  if (plan === 'paid') return <Chip size="small" label="Paid" color="success" variant="outlined" sx={{ fontWeight: 700 }} />
+  if (plan === 'paid') return <Chip size="small" label={t("Paid")} color="success" variant="outlined" sx={{ fontWeight: 700 }} />
   return <>{plan ?? '—'}</>
 }
 
@@ -117,7 +118,7 @@ export function PlatformAdminPage() {
     mutationFn: ({ id, status }: { id: number; status: 'active' | 'suspended' }) => platformApi.updateStatus(id, status),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['platform'] })
-      useToastStore.getState().show(variables.status === 'active' ? 'Business activated.' : 'Business suspended.', 'success')
+      useToastStore.getState().show(variables.status === 'active' ? t('Business activated.') : t('Business suspended.'), 'success')
     },
   })
 
@@ -125,7 +126,7 @@ export function PlatformAdminPage() {
     mutationFn: ({ id, months }: { id: number; months: LicenseMonths }) => platformApi.extendLicense(id, months),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['platform'] })
-      useToastStore.getState().show(`Marked paid — license extended by ${variables.months} month${variables.months === 1 ? '' : 's'}. Access is open again.`, 'success')
+      useToastStore.getState().show(t('Marked paid — license extended by {n} month(s). Access is open again.', { n: variables.months }), 'success')
     },
   })
   const [extendMenu, setExtendMenu] = useState<{ anchor: HTMLElement; id: number } | null>(null)
@@ -143,7 +144,7 @@ export function PlatformAdminPage() {
     mutationFn: ({ id, reason }: { id: number; reason: string }) => platformApi.restoreBusiness(id, reason),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['platform'] })
-      useToastStore.getState().show('Business restored.', 'success')
+      useToastStore.getState().show(t("Business restored."), 'success')
       closeReasonDialog()
     },
   })
@@ -153,7 +154,7 @@ export function PlatformAdminPage() {
     onSuccess: ({ token, user }) => {
       startImpersonation(token, user)
       navigate('/dashboard')
-      useToastStore.getState().show(`Viewing Dukani as ${user.business?.name ?? user.name}.`, 'success')
+      useToastStore.getState().show(t('Viewing Dukani as {name}.', { name: user.business?.name ?? user.name }), 'success')
     },
   })
 
@@ -174,44 +175,44 @@ export function PlatformAdminPage() {
   return (
     <Box>
       <Typography variant="h5" sx={{ fontWeight: 800, mb: 3 }}>
-        Platform Admin
+        {t("Platform Admin")}
       </Typography>
 
       <Grid container spacing={2} sx={{ mb: 3 }}>
         <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
-          <StatCard label="Total businesses" value={statsQuery.data?.total_businesses ?? '—'} />
+          <StatCard label={t("Total businesses")} value={statsQuery.data?.total_businesses ?? '—'} />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
-          <StatCard label="Active" value={statsQuery.data?.active_businesses ?? '—'} />
+          <StatCard label={t("Active")} value={statsQuery.data?.active_businesses ?? '—'} />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
-          <StatCard label="Suspended" value={statsQuery.data?.suspended_businesses ?? '—'} />
+          <StatCard label={t("Suspended")} value={statsQuery.data?.suspended_businesses ?? '—'} />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
-          <StatCard label="Active in last 30 days" value={statsQuery.data?.businesses_with_a_sale_last_30_days ?? '—'} />
+          <StatCard label={t("Active in last 30 days")} value={statsQuery.data?.businesses_with_a_sale_last_30_days ?? '—'} />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
-          <StatCard label="Completed sales (all time)" value={statsQuery.data?.total_completed_sales ?? '—'} />
+          <StatCard label={t("Completed sales (all time)")} value={statsQuery.data?.total_completed_sales ?? '—'} />
         </Grid>
       </Grid>
 
       <Tabs value={showTrashed ? 1 : 0} onChange={(_, v) => setShowTrashed(v === 1)} sx={{ mb: 2 }}>
-        <Tab label="Active businesses" />
-        <Tab label="Deleted businesses" />
+        <Tab label={t("Active businesses")} />
+        <Tab label={t("Deleted businesses")} />
       </Tabs>
 
       <Paper variant="outlined">
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>Business</TableCell>
-              <TableCell>Category</TableCell>
-              {showTrashed ? <TableCell>Deletion reason</TableCell> : <TableCell>Plan</TableCell>}
-              <TableCell>Currency</TableCell>
-              <TableCell align="right">Staff</TableCell>
-              <TableCell>Status</TableCell>
-              <TableCell>License</TableCell>
-              <TableCell align="right">Actions</TableCell>
+              <TableCell>{t("Business")}</TableCell>
+              <TableCell>{t("Category")}</TableCell>
+              {showTrashed ? <TableCell>{t("Deletion reason")}</TableCell> : <TableCell>{t("Plan")}</TableCell>}
+              <TableCell>{t("Currency")}</TableCell>
+              <TableCell align="right">{t("Staff")}</TableCell>
+              <TableCell>{t("Status")}</TableCell>
+              <TableCell>{t("License")}</TableCell>
+              <TableCell align="right">{t("Actions")}</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -257,11 +258,11 @@ export function PlatformAdminPage() {
                         startIcon={<RestoreFromTrash />}
                         onClick={() => setReasonDialog({ mode: 'restore', id: b.id, name: b.name })}
                       >
-                        Restore
+                        {t("Restore")}
                       </Button>
                     ) : (
                       <>
-                        <Tooltip title="Sign in as this business's owner to see exactly what they see">
+                        <Tooltip title={t("Sign in as this business's owner to see exactly what they see")}>
                           <Button
                             size="small"
                             variant="outlined"
@@ -269,10 +270,10 @@ export function PlatformAdminPage() {
                             loading={impersonateMutation.isPending}
                             onClick={() => impersonateMutation.mutate(b.id)}
                           >
-                            View as Owner
+                            {t("View as Owner")}
                           </Button>
                         </Tooltip>
-                        <Tooltip title="The client paid: extend their license (marks them Paid and unlocks access)">
+                        <Tooltip title={t("The client paid: extend their license (marks them Paid and unlocks access)")}>
                           <Button
                             size="small"
                             variant={b.plan === 'trial' ? 'contained' : 'outlined'}
@@ -281,7 +282,7 @@ export function PlatformAdminPage() {
                             loading={extendLicenseMutation.isPending && extendLicenseMutation.variables?.id === b.id}
                             onClick={(e) => setExtendMenu({ anchor: e.currentTarget, id: b.id })}
                           >
-                            {b.plan === 'trial' ? 'Mark paid' : 'Extend'}
+                            {b.plan === 'trial' ? t("Mark paid") : t("Extend")}
                           </Button>
                         </Tooltip>
                         {b.status === 'active' ? (
@@ -292,7 +293,7 @@ export function PlatformAdminPage() {
                             loading={statusMutation.isPending}
                             onClick={() => statusMutation.mutate({ id: b.id, status: 'suspended' })}
                           >
-                            Suspend
+                            {t("Suspend")}
                           </Button>
                         ) : (
                           <Button
@@ -302,17 +303,17 @@ export function PlatformAdminPage() {
                             loading={statusMutation.isPending}
                             onClick={() => statusMutation.mutate({ id: b.id, status: 'active' })}
                           >
-                            Activate
+                            {t("Activate")}
                           </Button>
                         )}
-                        <Tooltip title="Soft delete this business — reversible from the Deleted businesses tab">
+                        <Tooltip title={t("Soft delete this business — reversible from the Deleted businesses tab")}>
                           <Button
                             size="small"
                             color="error"
                             startIcon={<DeleteForever />}
                             onClick={() => setReasonDialog({ mode: 'delete', id: b.id, name: b.name })}
                           >
-                            Delete
+                            {t("Delete")}
                           </Button>
                         </Tooltip>
                       </>
@@ -334,7 +335,7 @@ export function PlatformAdminPage() {
               setExtendMenu(null)
             }}
           >
-            Paid for {o.label}
+            {t("Paid for")} {o.label}
           </MenuItem>
         ))}
       </Menu>
@@ -348,14 +349,11 @@ export function PlatformAdminPage() {
           <DialogContentText sx={{ mb: 2 }}>
             {reasonDialog?.mode === 'delete' ? (
               <>
-                This signs out every staff member and blocks all access to <strong>{reasonDialog?.name}</strong>. Its
-                sales, products, and other records are kept and this can be undone later from the "Deleted
-                businesses" tab.
+                {t("This signs out every staff member and blocks all access to")} <strong>{reasonDialog?.name}</strong>{t(". Its sales, products, and other records are kept and this can be undone later from the \"Deleted businesses\" tab.")}
               </>
             ) : (
               <>
-                This restores full access to <strong>{reasonDialog?.name}</strong> — its staff can sign in again
-                immediately.
+                {t("This restores full access to")} <strong>{reasonDialog?.name}</strong> {t("— its staff can sign in again immediately.")}
               </>
             )}
           </DialogContentText>
@@ -365,15 +363,15 @@ export function PlatformAdminPage() {
             required
             multiline
             minRows={2}
-            label={reasonDialog?.mode === 'delete' ? 'Reason for deleting this shop' : 'Reason for restoring this shop'}
+            label={reasonDialog?.mode === 'delete' ? t("Reason for deleting this shop") : t("Reason for restoring this shop")}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             error={reason.trim() === ''}
-            helperText={reason.trim() === '' ? 'A reason is required.' : ' '}
+            helperText={reason.trim() === '' ? t("A reason is required.") : ' '}
           />
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={closeReasonDialog}>Cancel</Button>
+          <Button onClick={closeReasonDialog}>{t("Cancel")}</Button>
           <Button
             color={reasonDialog?.mode === 'delete' ? 'error' : 'success'}
             variant="contained"
@@ -381,7 +379,7 @@ export function PlatformAdminPage() {
             loading={deleteMutation.isPending || restoreMutation.isPending}
             onClick={confirmReasonDialog}
           >
-            {reasonDialog?.mode === 'delete' ? 'Delete business' : 'Restore business'}
+            {reasonDialog?.mode === 'delete' ? t("Delete business") : t("Restore business")}
           </Button>
         </DialogActions>
       </Dialog>

@@ -7,6 +7,7 @@ import { useToastStore } from '../../stores/toastStore'
 import type { Sale } from '../../types'
 import { money } from './posUtils'
 
+import { t } from '../../i18n'
 interface Props {
   sale: Sale | null
   onClose: () => void
@@ -29,9 +30,9 @@ export function ReceiptDialog({ sale, onClose, onFiscalized }: Props) {
     mutationFn: () => salesApi.fiscalize(sale!.id),
     onSuccess: (updatedSale) => {
       onFiscalized?.(updatedSale)
-      useToastStore.getState().show('EFD receipt generated successfully.', 'success')
+      useToastStore.getState().show(t("EFD receipt generated successfully."), 'success')
     },
-    onError: () => useToastStore.getState().show('EFD is still unavailable. The sale remains safely recorded.', 'error'),
+    onError: () => useToastStore.getState().show(t("EFD is still unavailable. The sale remains safely recorded."), 'error'),
   })
 
   useEffect(() => {
@@ -59,16 +60,16 @@ export function ReceiptDialog({ sale, onClose, onFiscalized }: Props) {
       <DialogContent sx={{ textAlign: 'center', pt: 4 }}>
         <CheckCircleRounded color="success" sx={{ fontSize: 72 }} />
         <Typography variant="h5" sx={{ fontWeight: 800 }}>
-          Sale complete
+          {t("Sale complete")}
         </Typography>
         <Typography color="text.secondary" sx={{ mb: 2.5 }}>
-          Receipt {sale.receipt_number} · {sale.currency} {money(Number(sale.grand_total))}
+          {t("Receipt")} {sale.receipt_number} · {sale.currency} {money(Number(sale.grand_total))}
         </Typography>
 
         {change > 0 && (
           <Box sx={{ p: 2, mb: 2, borderRadius: 3, bgcolor: '#ECFDF5', border: '1px solid', borderColor: 'success.light' }}>
             <Typography variant="body2" color="success.dark" sx={{ fontWeight: 600 }}>
-              Give change
+              {t("Give change")}
             </Typography>
             <Typography sx={{ fontWeight: 850, fontSize: '2.4rem', color: 'success.dark', lineHeight: 1.15 }}>
               {sale.currency} {money(change)}
@@ -77,12 +78,12 @@ export function ReceiptDialog({ sale, onClose, onFiscalized }: Props) {
         )}
         {owed > 0 && (
           <Alert severity="info" sx={{ mb: 2, textAlign: 'left' }}>
-            {sale.currency} {money(owed)} was added to {sale.customer_name ?? 'the customer'}'s account.
+            {t("{amount} was added to {name}'s account.", { amount: `${sale.currency} ${money(owed)}`, name: sale.customer_name ?? t('the customer') })}
           </Alert>
         )}
         {sale.loyalty_points_earned ? (
           <Typography variant="body2" color="success.main" sx={{ mb: 2, fontWeight: 600 }}>
-            Customer earned {sale.loyalty_points_earned} loyalty point{sale.loyalty_points_earned === 1 ? '' : 's'}.
+            {t('Customer earned {n} loyalty point(s).', { n: sale.loyalty_points_earned })}
           </Typography>
         ) : null}
 
@@ -92,27 +93,27 @@ export function ReceiptDialog({ sale, onClose, onFiscalized }: Props) {
             sx={{ mb: 2, textAlign: 'left' }}
             action={
               <Button color="inherit" size="small" loading={fiscalizeMutation.isPending} onClick={() => fiscalizeMutation.mutate()}>
-                Retry EFD
+                {t("Retry EFD")}
               </Button>
             }
           >
-            The sale was saved, but the EFD gateway did not fiscalize it. This printout is marked non-fiscal; retry before issuing it as a tax receipt.
+            {t("The sale was saved, but the EFD gateway did not fiscalize it. This printout is marked non-fiscal; retry before issuing it as a tax receipt.")}
           </Alert>
         )}
         {sale.fiscal_status === 'fiscalized' && (
           <Alert severity="info" sx={{ mb: 2, textAlign: 'left' }}>
-            TRA fiscal receipt {sale.fiscal_receipt_number} · verification {sale.fiscal_verification_code}
+            {t("TRA fiscal receipt")} {sale.fiscal_receipt_number} {t("· verification")} {sale.fiscal_verification_code}
           </Alert>
         )}
 
         <Button size="small" endIcon={showOptions ? <ExpandLess /> : <ExpandMore />} onClick={() => setShowOptions((shown) => !shown)}>
-          Email receipt or change paper size
+          {t("Email receipt or change paper size")}
         </Button>
         <Collapse in={showOptions}>
           <Stack spacing={1.5} sx={{ mt: 1.5, textAlign: 'left' }}>
             <TextField
               select
-              label="Paper size"
+              label={t("Paper size")}
               size="small"
               value={paper}
               onChange={(e) => {
@@ -120,14 +121,14 @@ export function ReceiptDialog({ sale, onClose, onFiscalized }: Props) {
                 setPaper(e.target.value as '58mm' | '80mm' | 'a4')
               }}
             >
-              <MenuItem value="58mm">58mm receipt printer</MenuItem>
-              <MenuItem value="80mm">80mm receipt printer</MenuItem>
-              <MenuItem value="a4">A4 paper</MenuItem>
+              <MenuItem value="58mm">{t("58mm receipt printer")}</MenuItem>
+              <MenuItem value="80mm">{t("80mm receipt printer")}</MenuItem>
+              <MenuItem value="a4">{t("A4 paper")}</MenuItem>
             </TextField>
             <Stack direction="row" spacing={1}>
-              <TextField label="Customer email" size="small" type="email" value={email} onChange={(e) => setEmail(e.target.value)} fullWidth />
+              <TextField label={t("Customer email")} size="small" type="email" value={email} onChange={(e) => setEmail(e.target.value)} fullWidth />
               <Button variant="outlined" startIcon={<Email />} disabled={!email} loading={emailMutation.isPending} onClick={() => emailMutation.mutate()}>
-                Send
+                {t("Send")}
               </Button>
             </Stack>
           </Stack>
@@ -147,10 +148,10 @@ export function ReceiptDialog({ sale, onClose, onFiscalized }: Props) {
           }}
           sx={{ py: 1.25, fontSize: 16 }}
         >
-          Print receipt
+          {t("Print receipt")}
         </Button>
         <Button variant="outlined" size="large" fullWidth onClick={onClose} autoFocus sx={{ py: 1.25, fontSize: 16 }}>
-          New sale (no receipt)
+          {t("New sale (no receipt)")}
         </Button>
       </DialogActions>
     </Dialog>

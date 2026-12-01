@@ -15,6 +15,7 @@ import {
 import { useQuery } from '@tanstack/react-query'
 import { platformApi } from '../../api/endpoints/platform'
 
+import { t } from '../../i18n'
 function Field({ icon, label, value }: { icon: React.ReactNode; label: string; value: React.ReactNode }) {
   return (
     <Stack direction="row" spacing={1.5} sx={{ alignItems: 'flex-start' }}>
@@ -41,7 +42,7 @@ export function BusinessDetailDialog({ businessId, onClose }: { businessId: numb
   return (
     <Dialog open={businessId !== null} onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        {query.data?.name ?? 'Business details'}
+        {query.data?.name ?? t("Business details")}
         <IconButton onClick={onClose} size="small">
           <Close fontSize="small" />
         </IconButton>
@@ -57,7 +58,7 @@ export function BusinessDetailDialog({ businessId, onClose }: { businessId: numb
           <Stack spacing={3}>
             <Stack direction="row" spacing={1}>
               {query.data.deleted_at ? (
-                <Chip label="Deleted" size="small" color="error" variant="outlined" />
+                <Chip label={t("Deleted")} size="small" color="error" variant="outlined" />
               ) : (
                 <Chip
                   label={query.data.status}
@@ -72,11 +73,11 @@ export function BusinessDetailDialog({ businessId, onClose }: { businessId: numb
 
             {query.data.deleted_at && (
               <Alert severity="error" variant="outlined">
-                Deleted on {new Date(query.data.deleted_at).toLocaleString()}
+                {t("Deleted on")} {new Date(query.data.deleted_at).toLocaleString()}
                 {query.data.deletion_reason && (
                   <>
                     <br />
-                    <strong>Reason:</strong> {query.data.deletion_reason}
+                    <strong>{t("Reason:")}</strong> {query.data.deletion_reason}
                   </>
                 )}
               </Alert>
@@ -84,15 +85,15 @@ export function BusinessDetailDialog({ businessId, onClose }: { businessId: numb
 
             <Box>
               <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1.5 }}>
-                Owner
+                {t("Owner")}
               </Typography>
               <Stack spacing={1.5}>
-                <Field icon={<PersonRounded fontSize="small" />} label="Name" value={query.data.owner?.name ?? '—'} />
-                <Field icon={<EmailRounded fontSize="small" />} label="Email" value={query.data.owner?.email ?? '—'} />
-                <Field icon={<PhoneRounded fontSize="small" />} label="Phone" value={query.data.owner?.phone ?? '—'} />
+                <Field icon={<PersonRounded fontSize="small" />} label={t("Name")} value={query.data.owner?.name ?? '—'} />
+                <Field icon={<EmailRounded fontSize="small" />} label={t("Email")} value={query.data.owner?.email ?? '—'} />
+                <Field icon={<PhoneRounded fontSize="small" />} label={t("Phone")} value={query.data.owner?.phone ?? '—'} />
                 <Field
                   icon={<EventAvailable fontSize="small" />}
-                  label="Owner since"
+                  label={t("Owner since")}
                   value={query.data.owner?.joined_at ? new Date(query.data.owner.joined_at).toLocaleDateString() : '—'}
                 />
               </Stack>
@@ -102,18 +103,18 @@ export function BusinessDetailDialog({ businessId, onClose }: { businessId: numb
 
             <Box>
               <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1.5 }}>
-                Business
+                {t("Business")}
               </Typography>
               <Stack spacing={1.5}>
-                <Field icon={<StorefrontRounded fontSize="small" />} label="Business type" value={query.data.category ?? 'Not specified'} />
-                <Field icon={<Business fontSize="small" />} label="Currency / Timezone" value={`${query.data.currency} · ${query.data.timezone}`} />
+                <Field icon={<StorefrontRounded fontSize="small" />} label={t("Business type")} value={query.data.category ?? 'Not specified'} />
+                <Field icon={<Business fontSize="small" />} label={t("Currency / Timezone")} value={`${query.data.currency} · ${query.data.timezone}`} />
                 <Field
                   icon={<EventAvailable fontSize="small" />}
-                  label="License expires"
+                  label={t("License expires")}
                   value={query.data.license_expires_at ? new Date(query.data.license_expires_at).toLocaleDateString() : 'Not set'}
                 />
-                <Field icon={<EventAvailable fontSize="small" />} label="Registered on" value={new Date(query.data.created_at).toLocaleDateString()} />
-                <Field icon={<PersonRounded fontSize="small" />} label="Staff count" value={query.data.staff_count} />
+                <Field icon={<EventAvailable fontSize="small" />} label={t("Registered on")} value={new Date(query.data.created_at).toLocaleDateString()} />
+                <Field icon={<PersonRounded fontSize="small" />} label={t("Staff count")} value={query.data.staff_count} />
               </Stack>
             </Box>
 
@@ -122,14 +123,14 @@ export function BusinessDetailDialog({ businessId, onClose }: { businessId: numb
                 <Divider />
                 <Box>
                   <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1.5 }}>
-                    Branches
+                    {t("Branches")}
                   </Typography>
                   <Stack spacing={1}>
                     {query.data.branches.map((b) => (
                       <Stack key={b.id} direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                         <Typography variant="body2">{b.name}</Typography>
                         <Chip label={b.code} size="small" variant="outlined" />
-                        {b.is_main && <Chip label="Main" size="small" color="success" variant="outlined" />}
+                        {b.is_main && <Chip label={t("Main")} size="small" color="success" variant="outlined" />}
                       </Stack>
                     ))}
                   </Stack>

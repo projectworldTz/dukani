@@ -32,6 +32,7 @@ import {
 } from './business'
 import { useCalculatorStore } from './calculatorStore'
 
+import { t } from '../../i18n'
 type Unit = 'money' | 'percent' | 'qty'
 
 interface FieldDef {
@@ -57,78 +58,78 @@ interface ToolDef {
 
 const TOOLS: ToolDef[] = [
   {
-    id: 'profit', name: 'Profit', description: 'How much you make on a sale', icon: <TrendingUpRounded />, color: '#16A34A', category: 'Pricing & Profit',
+    id: 'profit', name: t('Profit'), description: t("How much you make on a sale"), icon: <TrendingUpRounded />, color: '#16A34A', category: t('Pricing & Profit'),
     fields: [
-      { key: 'buy', label: 'Buying price (each)', unit: 'money', placeholder: '700' },
-      { key: 'sell', label: 'Selling price (each)', unit: 'money', placeholder: '1,000' },
-      { key: 'qty', label: 'Quantity', unit: 'qty', placeholder: '1', optional: true },
+      { key: 'buy', label: t("Buying price (each)"), unit: 'money', placeholder: '700' },
+      { key: 'sell', label: t("Selling price (each)"), unit: 'money', placeholder: '1,000' },
+      { key: 'qty', label: t("Quantity"), unit: 'qty', placeholder: '1', optional: true },
     ],
     calc: profitCalc,
   },
   {
-    id: 'markup', name: 'Markup', description: 'What price to sell at', icon: <LocalOfferRounded />, color: '#2563EB', category: 'Pricing & Profit',
+    id: 'markup', name: t('Markup'), description: t("What price to sell at"), icon: <LocalOfferRounded />, color: '#2563EB', category: t('Pricing & Profit'),
     fields: [
-      { key: 'cost', label: 'Cost price', unit: 'money', placeholder: '700' },
-      { key: 'pct', label: 'Markup you want', unit: 'percent', placeholder: '30' },
+      { key: 'cost', label: t("Cost price"), unit: 'money', placeholder: '700' },
+      { key: 'pct', label: t("Markup you want"), unit: 'percent', placeholder: '30' },
     ],
     calc: markupCalc,
   },
   {
-    id: 'discount', name: 'Discount', description: 'Price after a discount', icon: <PercentRounded />, color: '#F59E0B', category: 'Pricing & Profit',
+    id: 'discount', name: t('Discount'), description: t("Price after a discount"), icon: <PercentRounded />, color: '#F59E0B', category: t('Pricing & Profit'),
     fields: [
-      { key: 'price', label: 'Original price', unit: 'money', placeholder: '15,000' },
-      { key: 'pct', label: 'Discount', unit: 'percent', placeholder: '10' },
+      { key: 'price', label: t("Original price"), unit: 'money', placeholder: '15,000' },
+      { key: 'pct', label: t("Discount"), unit: 'percent', placeholder: '10' },
     ],
     calc: discountCalc,
   },
   {
-    id: 'vat', name: 'VAT', description: 'Add or remove VAT', icon: <AccountBalanceRounded />, color: '#7C3AED', category: 'Tax',
+    id: 'vat', name: 'VAT', description: t("Add or remove VAT"), icon: <AccountBalanceRounded />, color: '#7C3AED', category: t('Tax'),
     fields: [
-      { key: 'amount', label: 'Amount', unit: 'money', placeholder: '10,000' },
-      { key: 'rate', label: 'VAT rate', unit: 'percent', placeholder: '18' },
+      { key: 'amount', label: t("Amount"), unit: 'money', placeholder: '10,000' },
+      { key: 'rate', label: t("VAT rate"), unit: 'percent', placeholder: '18' },
     ],
     calc: vatCalc,
     defaults: { mode: 'add' },
   },
   {
-    id: 'sales', name: 'Sale total', description: 'Price × quantity, less discount', icon: <ReceiptLongRounded />, color: '#0EA5E9', category: 'At the till',
+    id: 'sales', name: t('Sale total'), description: t("Price × quantity, less discount"), icon: <ReceiptLongRounded />, color: '#0EA5E9', category: t('At the till'),
     fields: [
-      { key: 'price', label: 'Price (each)', unit: 'money', placeholder: '1,500' },
-      { key: 'qty', label: 'Quantity', unit: 'qty', placeholder: '4' },
-      { key: 'discount', label: 'Discount', unit: 'percent', placeholder: '0', optional: true },
+      { key: 'price', label: t("Price (each)"), unit: 'money', placeholder: '1,500' },
+      { key: 'qty', label: t("Quantity"), unit: 'qty', placeholder: '4' },
+      { key: 'discount', label: t("Discount"), unit: 'percent', placeholder: '0', optional: true },
     ],
     calc: salesCalc,
     defaults: { discountType: 'percent' },
   },
   {
-    id: 'change', name: 'Change', description: 'Change to give back', icon: <CurrencyExchangeRounded />, color: '#14B8A6', category: 'At the till',
+    id: 'change', name: t('Change'), description: t("Change to give back"), icon: <CurrencyExchangeRounded />, color: '#14B8A6', category: t('At the till'),
     fields: [
-      { key: 'due', label: 'Amount to pay', unit: 'money', placeholder: '5,900' },
-      { key: 'received', label: 'Customer gave', unit: 'money', placeholder: '10,000' },
+      { key: 'due', label: t("Amount to pay"), unit: 'money', placeholder: '5,900' },
+      { key: 'received', label: t("Customer gave"), unit: 'money', placeholder: '10,000' },
     ],
     calc: changeCalc,
   },
   {
-    id: 'stock', name: 'Stock value', description: 'What your stock is worth', icon: <Inventory2Rounded />, color: '#EA580C', category: 'Planning',
+    id: 'stock', name: t('Stock value'), description: t("What your stock is worth"), icon: <Inventory2Rounded />, color: '#EA580C', category: t('Planning'),
     fields: [
-      { key: 'qty', label: 'Quantity in stock', unit: 'qty', placeholder: '48' },
-      { key: 'unit', label: 'Buying price (each)', unit: 'money', placeholder: '700' },
-      { key: 'sell', label: 'Selling price (each)', unit: 'money', placeholder: '1,000', optional: true, help: 'Optional — shows what you could earn' },
+      { key: 'qty', label: t("Quantity in stock"), unit: 'qty', placeholder: '48' },
+      { key: 'unit', label: t("Buying price (each)"), unit: 'money', placeholder: '700' },
+      { key: 'sell', label: t("Selling price (each)"), unit: 'money', placeholder: '1,000', optional: true, help: t("Optional — shows what you could earn") },
     ],
     calc: stockValueCalc,
   },
   {
-    id: 'breakeven', name: 'Break-even', description: 'Sales needed to cover costs', icon: <BalanceRounded />, color: '#DB2777', category: 'Planning',
+    id: 'breakeven', name: t('Break-even'), description: t("Sales needed to cover costs"), icon: <BalanceRounded />, color: '#DB2777', category: t('Planning'),
     fields: [
-      { key: 'fixed', label: 'Fixed costs (rent, salaries…)', unit: 'money', placeholder: '300,000' },
-      { key: 'price', label: 'Selling price per item', unit: 'money', placeholder: '1,500' },
-      { key: 'variable', label: 'Cost per item', unit: 'money', placeholder: '1,000' },
+      { key: 'fixed', label: t("Fixed costs (rent, salaries…)"), unit: 'money', placeholder: '300,000' },
+      { key: 'price', label: t("Selling price per item"), unit: 'money', placeholder: '1,500' },
+      { key: 'variable', label: t("Cost per item"), unit: 'money', placeholder: '1,000' },
     ],
     calc: breakEvenCalc,
   },
 ]
 
-const CATEGORIES = ['Pricing & Profit', 'Tax', 'At the till', 'Planning']
+const CATEGORIES = [t('Pricing & Profit'), t('Tax'), t('At the till'), t('Planning')]
 
 function useMoney() {
   const currency = useAuthStore((s) => s.user?.business?.currency) || 'TZS'
@@ -169,7 +170,7 @@ function ToolView({ tool, onBack }: { tool: ToolDef; onBack: () => void }) {
       .map((f) => `${f.label.replace(/ \(.*\)/, '')} ${fields[f.key]}${f.unit === 'percent' ? '%' : ''}`)
       .join(' · ')
     addHistory({ title: tool.name, detail, result: `${primary.label}: ${format(primary)}`, value: primary.value })
-    useToastStore.getState().show('Saved to Recent.', 'success')
+    useToastStore.getState().show(t("Saved to Recent."), 'success')
   }
 
   const vatRates = [...new Set([businessRate, 18, 16, 0])]
@@ -177,7 +178,7 @@ function ToolView({ tool, onBack }: { tool: ToolDef; onBack: () => void }) {
   return (
     <Box>
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 2 }}>
-        <IconButton onClick={onBack} aria-label="Back to all tools" sx={{ bgcolor: '#F1F5F9' }}>
+        <IconButton onClick={onBack} aria-label={t("Back to all tools")} sx={{ bgcolor: '#F1F5F9' }}>
           <ArrowBackRounded />
         </IconButton>
         <Box sx={{ width: 40, height: 40, borderRadius: '12px', bgcolor: tool.color, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{tool.icon}</Box>
@@ -191,8 +192,8 @@ function ToolView({ tool, onBack }: { tool: ToolDef; onBack: () => void }) {
 
       {tool.id === 'vat' && (
         <ToggleButtonGroup exclusive fullWidth size="small" value={fields.mode} onChange={(_, v) => v && set('mode', v)} sx={{ mb: 2, '& .MuiToggleButton-root': { textTransform: 'none', fontWeight: 600 } }}>
-          <ToggleButton value="add">Add VAT to a price</ToggleButton>
-          <ToggleButton value="extract">Price already includes VAT</ToggleButton>
+          <ToggleButton value="add">{t("Add VAT to a price")}</ToggleButton>
+          <ToggleButton value="extract">{t("Price already includes VAT")}</ToggleButton>
         </ToggleButtonGroup>
       )}
 
@@ -228,8 +229,8 @@ function ToolView({ tool, onBack }: { tool: ToolDef; onBack: () => void }) {
               )}
               {isDiscount && (
                 <ToggleButtonGroup exclusive size="small" value={fields.discountType} onChange={(_, v) => v && set('discountType', v)} sx={{ mt: 1, '& .MuiToggleButton-root': { textTransform: 'none', fontWeight: 600, px: 2 } }}>
-                  <ToggleButton value="percent">As %</ToggleButton>
-                  <ToggleButton value="amount">As amount</ToggleButton>
+                  <ToggleButton value="percent">{t("As %")}</ToggleButton>
+                  <ToggleButton value="amount">{t("As amount")}</ToggleButton>
                 </ToggleButtonGroup>
               )}
             </Box>
@@ -242,8 +243,8 @@ function ToolView({ tool, onBack }: { tool: ToolDef; onBack: () => void }) {
           <Box sx={{ px: 2.5, py: 2, background: 'linear-gradient(135deg, #16A34A 0%, #15803D 100%)', color: '#fff' }}>
             <Stack direction="row" sx={{ alignItems: 'flex-start', justifyContent: 'space-between' }}>
               <Typography sx={{ fontSize: 14, opacity: 0.85, fontWeight: 500 }}>{primary.label}</Typography>
-              <Tooltip title="Copy">
-                <IconButton size="small" onClick={() => copyText(format(primary))} sx={{ color: '#fff', mt: -0.5, mr: -1 }} aria-label={`Copy ${primary.label}`}>
+              <Tooltip title={t("Copy")}>
+                <IconButton size="small" onClick={() => copyText(format(primary))} sx={{ color: '#fff', mt: -0.5, mr: -1 }} aria-label={t('Copy {label}', { label: primary.label })}>
                   <ContentCopyRounded fontSize="small" />
                 </IconButton>
               </Tooltip>
@@ -254,7 +255,7 @@ function ToolView({ tool, onBack }: { tool: ToolDef; onBack: () => void }) {
           </Box>
         ) : (
           <Typography color="text.secondary" sx={{ p: 2.5, textAlign: 'center' }}>
-            Fill in the boxes above — your answer appears here instantly.
+            {t("Fill in the boxes above — your answer appears here instantly.")}
           </Typography>
         )}
         {result.lines
@@ -275,10 +276,10 @@ function ToolView({ tool, onBack }: { tool: ToolDef; onBack: () => void }) {
               </IconButton>
             </Stack>
           ))}
-        {tool.id === 'change' && primary?.label === 'Change to give' && currency === 'TZS' && primary.value > 0 && (
+        {tool.id === 'change' && primary?.label === t('Change to give') && currency === 'TZS' && primary.value > 0 && (
           <Box sx={{ px: 2.5, py: 1.5, borderTop: '1px solid', borderColor: 'divider' }}>
             <Typography variant="caption" color="text.secondary">
-              Give back:
+              {t("Give back:")}
             </Typography>
             <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 0.75, mt: 0.5 }}>
               {breakdown(primary.value).map((d) => (
@@ -296,10 +297,10 @@ function ToolView({ tool, onBack }: { tool: ToolDef; onBack: () => void }) {
 
       <Stack direction="row" spacing={1.5} sx={{ mt: 2 }}>
         <Button fullWidth size="large" variant="outlined" onClick={() => setFields({ ...(tool.defaults ?? {}), ...(tool.id === 'vat' ? { rate: String(businessRate) } : {}) })}>
-          Clear
+          {t("Clear")}
         </Button>
         <Button fullWidth size="large" variant="contained" disabled={!primary} onClick={save}>
-          Save to Recent
+          {t("Save to Recent")}
         </Button>
       </Stack>
     </Box>

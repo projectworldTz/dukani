@@ -27,6 +27,7 @@ import { productsApi } from '../../api/endpoints/products'
 import { purchasesApi, suppliersApi, type PurchaseItemPayload } from '../../api/endpoints/purchasing'
 import { useAuthStore } from '../../stores/authStore'
 
+import { t } from '../../i18n'
 const STATUS_COLORS: Record<string, 'default' | 'warning' | 'success' | 'error'> = {
   pending: 'default',
   partially_received: 'warning',
@@ -59,7 +60,7 @@ export function PurchasesPage() {
       setBranchId('')
       setSupplierId('')
     },
-    meta: { successMessage: 'Purchase created.' },
+    meta: { successMessage: t("Purchase created.") },
   })
 
   function addLine() {
@@ -74,10 +75,10 @@ export function PurchasesPage() {
     <Box>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ justifyContent: 'space-between', alignItems: { xs: 'stretch', sm: 'center' }, mb: 3 }}>
         <Typography variant="h5" sx={{ fontWeight: 800 }}>
-          Purchases
+          {t("Purchases")}
         </Typography>
         <Button variant="contained" startIcon={<Add />} onClick={() => setCreateOpen(true)}>
-          New purchase
+          {t("New purchase")}
         </Button>
       </Stack>
 
@@ -85,11 +86,11 @@ export function PurchasesPage() {
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>Number</TableCell>
-              <TableCell>Supplier</TableCell>
-              <TableCell>Status</TableCell>
-              <TableCell align="right">Total</TableCell>
-              <TableCell align="right">Paid</TableCell>
+              <TableCell>{t("Number")}</TableCell>
+              <TableCell>{t("Supplier")}</TableCell>
+              <TableCell>{t("Status")}</TableCell>
+              <TableCell align="right">{t("Total")}</TableCell>
+              <TableCell align="right">{t("Paid")}</TableCell>
               <TableCell />
             </TableRow>
           </TableHead>
@@ -115,18 +116,18 @@ export function PurchasesPage() {
       </Paper>
 
       <Dialog open={createOpen} onClose={() => setCreateOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>New purchase</DialogTitle>
+        <DialogTitle>{t("New purchase")}</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ mt: 1 }}>
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-              <TextField select label="Branch" value={branchId} onChange={(e) => setBranchId(Number(e.target.value))} fullWidth>
+              <TextField select label={t("Branch")} value={branchId} onChange={(e) => setBranchId(Number(e.target.value))} fullWidth>
                 {branchesQuery.data?.map((b) => (
                   <MenuItem key={b.id} value={b.id}>
                     {b.name}
                   </MenuItem>
                 ))}
               </TextField>
-              <TextField select label="Supplier" value={supplierId} onChange={(e) => setSupplierId(Number(e.target.value))} fullWidth>
+              <TextField select label={t("Supplier")} value={supplierId} onChange={(e) => setSupplierId(Number(e.target.value))} fullWidth>
                 {suppliersQuery.data?.map((s) => (
                   <MenuItem key={s.id} value={s.id}>
                     {s.name}
@@ -137,13 +138,13 @@ export function PurchasesPage() {
 
             <Divider />
             <Typography variant="body2" sx={{ fontWeight: 600 }}>
-              Line items
+              {t("Line items")}
             </Typography>
             {lines.map((line, i) => (
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} key={i} sx={{ alignItems: { xs: 'stretch', sm: 'center' }, borderBottom: { xs: '1px solid', sm: 0 }, borderColor: 'divider', pb: { xs: 1.5, sm: 0 } }}>
                 <TextField
                   select
-                  label="Product"
+                  label={t("Product")}
                   size="small"
                   value={line.product_id || ''}
                   onChange={(e) => updateLine(i, { product_id: Number(e.target.value) })}
@@ -156,7 +157,7 @@ export function PurchasesPage() {
                   ))}
                 </TextField>
                 <TextField
-                  label="Qty"
+                  label={t("Qty")}
                   type="number"
                   size="small"
                   value={line.quantity_ordered}
@@ -164,7 +165,7 @@ export function PurchasesPage() {
                   sx={{ width: { xs: '100%', sm: 90 } }}
                 />
                 <TextField
-                  label="Unit cost"
+                  label={t("Unit cost")}
                   type="number"
                   size="small"
                   value={line.unit_cost}
@@ -177,19 +178,19 @@ export function PurchasesPage() {
               </Stack>
             ))}
             <Button startIcon={<Add />} size="small" onClick={addLine} sx={{ alignSelf: 'flex-start' }}>
-              Add line
+              {t("Add line")}
             </Button>
           </Stack>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={() => setCreateOpen(false)}>Cancel</Button>
+          <Button onClick={() => setCreateOpen(false)}>{t("Cancel")}</Button>
           <Button
             variant="contained"
             disabled={!branchId || !supplierId || lines.length === 0 || lines.some((l) => !l.product_id)}
             loading={createMutation.isPending}
             onClick={() => createMutation.mutate()}
           >
-            Create
+            {t("Create")}
           </Button>
         </DialogActions>
       </Dialog>
@@ -218,7 +219,7 @@ function PurchaseDetailDialog({ id, canReceive, currency, onClose }: { id: numbe
       queryClient.invalidateQueries({ queryKey: ['purchases'] })
       setReceiveQtys({})
     },
-    meta: { successMessage: 'Stock received.' },
+    meta: { successMessage: t("Stock received.") },
   })
 
   const paymentMutation = useMutation({
@@ -227,7 +228,7 @@ function PurchaseDetailDialog({ id, canReceive, currency, onClose }: { id: numbe
       queryClient.invalidateQueries({ queryKey: ['purchases'] })
       setPaymentAmount('')
     },
-    meta: { successMessage: 'Payment recorded.' },
+    meta: { successMessage: t("Payment recorded.") },
   })
 
   const purchase = query.data
@@ -241,10 +242,10 @@ function PurchaseDetailDialog({ id, canReceive, currency, onClose }: { id: numbe
             <Table size="small">
               <TableHead>
                 <TableRow>
-                  <TableCell>Product</TableCell>
-                  <TableCell align="right">Ordered</TableCell>
-                  <TableCell align="right">Received</TableCell>
-                  {canReceive && purchase.status !== 'received' && <TableCell align="right">Receive now</TableCell>}
+                  <TableCell>{t("Product")}</TableCell>
+                  <TableCell align="right">{t("Ordered")}</TableCell>
+                  <TableCell align="right">{t("Received")}</TableCell>
+                  {canReceive && purchase.status !== 'received' && <TableCell align="right">{t("Receive now")}</TableCell>}
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -272,35 +273,35 @@ function PurchaseDetailDialog({ id, canReceive, currency, onClose }: { id: numbe
 
             {canReceive && purchase.status !== 'received' && (
               <Button variant="outlined" loading={receiveMutation.isPending} onClick={() => receiveMutation.mutate()} sx={{ alignSelf: 'flex-start' }}>
-                Receive stock
+                {t("Receive stock")}
               </Button>
             )}
 
             <Divider />
             <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-              <Typography variant="body2">Total</Typography>
+              <Typography variant="body2">{t("Total")}</Typography>
               <Typography variant="body2" sx={{ fontWeight: 700 }}>
                 {currency} {Number(purchase.grand_total).toLocaleString()}
               </Typography>
             </Stack>
             <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-              <Typography variant="body2">Paid</Typography>
+              <Typography variant="body2">{t("Paid")}</Typography>
               <Typography variant="body2">
                 {currency} {Number(purchase.amount_paid).toLocaleString()}
               </Typography>
             </Stack>
 
             <Stack direction="row" spacing={1}>
-              <TextField label="Record payment" type="number" size="small" value={paymentAmount} onChange={(e) => setPaymentAmount(e.target.value)} />
+              <TextField label={t("Record payment")} type="number" size="small" value={paymentAmount} onChange={(e) => setPaymentAmount(e.target.value)} />
               <Button variant="outlined" disabled={!paymentAmount} loading={paymentMutation.isPending} onClick={() => paymentMutation.mutate()}>
-                Pay
+                {t("Pay")}
               </Button>
             </Stack>
           </Stack>
         )}
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2 }}>
-        <Button onClick={onClose}>Close</Button>
+        <Button onClick={onClose}>{t("Close")}</Button>
       </DialogActions>
     </Dialog>
   )

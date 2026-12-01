@@ -5,6 +5,7 @@ import type { Product } from '../../types'
 import { GRAMS_PER_KG, gramsToKg, kgToGrams } from '../../utils/quantity'
 import { money } from './posUtils'
 
+import { t } from '../../i18n'
 interface Props {
   product: Product | null
   /** Grams already on the sale line when editing it. */
@@ -65,7 +66,7 @@ export function WeighDialog({ product, initialGrams, maxGrams, currency, onClose
       </DialogTitle>
       <DialogContent>
         <Typography color="text.secondary" sx={{ mb: 2 }}>
-          {currency} {money(pricePerKg)} per kg · {gramsToKg(maxGrams)} kg in stock
+          {currency} {money(pricePerKg)} {t("per kg ·")} {gramsToKg(maxGrams)} {t("kg in stock")}
         </Typography>
 
         <ToggleButtonGroup
@@ -81,8 +82,8 @@ export function WeighDialog({ product, initialGrams, maxGrams, currency, onClose
           }}
           sx={{ mb: 2, '& .MuiToggleButton-root': { textTransform: 'none', fontWeight: 700 } }}
         >
-          <ToggleButton value="weight">By weight (kg)</ToggleButton>
-          <ToggleButton value="amount">By amount ({currency})</ToggleButton>
+          <ToggleButton value="weight">{t("By weight (kg)")}</ToggleButton>
+          <ToggleButton value="amount">{t("By amount (")}{currency})</ToggleButton>
         </ToggleButtonGroup>
 
         <TextField
@@ -90,7 +91,7 @@ export function WeighDialog({ product, initialGrams, maxGrams, currency, onClose
           inputRef={inputRef}
           fullWidth
           type="number"
-          label={mode === 'weight' ? 'Weight on the scale' : 'Customer wants to spend'}
+          label={mode === 'weight' ? t("Weight on the scale") : t("Customer wants to spend")}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e) => {
@@ -100,12 +101,12 @@ export function WeighDialog({ product, initialGrams, maxGrams, currency, onClose
             }
           }}
           error={tooMuch}
-          helperText={tooMuch ? `Only ${gramsToKg(maxGrams)} kg in stock.` : mode === 'amount' ? 'We work out the weight to cut.' : undefined}
+          helperText={tooMuch ? t('Only {kg} kg in stock.', { kg: gramsToKg(maxGrams) }) : mode === 'amount' ? t("We work out the weight to cut.") : undefined}
           slotProps={{
             htmlInput: { min: 0, step: mode === 'weight' ? 0.001 : 100, inputMode: 'decimal' },
             input: {
               ...(mode === 'weight'
-                ? { endAdornment: <InputAdornment position="end">kg</InputAdornment> }
+                ? { endAdornment: <InputAdornment position="end">{t("kg")}</InputAdornment> }
                 : { startAdornment: <InputAdornment position="start">{currency}</InputAdornment> }),
               sx: { fontSize: 26, fontWeight: 800 },
             },
@@ -116,7 +117,7 @@ export function WeighDialog({ product, initialGrams, maxGrams, currency, onClose
           <Stack direction="row" spacing={1} sx={{ mt: 1.5 }}>
             {QUICK_KG.map((kg) => (
               <Button key={kg} variant={kgToGrams(value) === kg * GRAMS_PER_KG ? 'contained' : 'outlined'} onClick={() => { setValue(String(kg)); inputRef.current?.focus() }} sx={{ flex: 1, fontWeight: 700 }}>
-                {kg === 0.25 ? '¼' : kg === 0.5 ? '½' : kg} kg
+                {kg === 0.25 ? '¼' : kg === 0.5 ? '½' : kg} {t("kg")}
               </Button>
             ))}
           </Stack>
@@ -125,13 +126,13 @@ export function WeighDialog({ product, initialGrams, maxGrams, currency, onClose
         <Box sx={{ mt: 2.5, p: 2, borderRadius: 2.5, bgcolor: '#FFF1F2', border: '1px solid', borderColor: '#FECDD3', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 1 }}>
           <Box>
             <Typography variant="caption" color="text.secondary">
-              Weight
+              {t("Weight")}
             </Typography>
             <Typography sx={{ fontWeight: 800, fontSize: 22 }}>{grams !== null ? `${gramsToKg(grams)} kg` : '—'}</Typography>
           </Box>
           <Box sx={{ textAlign: 'right' }}>
             <Typography variant="caption" color="text.secondary">
-              Price
+              {t("Price")}
             </Typography>
             <Typography sx={{ fontWeight: 800, fontSize: 22, color: 'primary.main' }}>{price !== null ? `${currency} ${money(price)}` : '—'}</Typography>
           </Box>
@@ -139,10 +140,10 @@ export function WeighDialog({ product, initialGrams, maxGrams, currency, onClose
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2.5 }}>
         <Button onClick={onClose} size="large">
-          Cancel
+          {t("Cancel")}
         </Button>
         <Button variant="contained" size="large" disabled={!valid} onClick={save}>
-          {initialGrams ? 'Update weight' : 'Add to sale'}
+          {initialGrams ? t("Update weight") : t("Add to sale")}
         </Button>
       </DialogActions>
     </Dialog>

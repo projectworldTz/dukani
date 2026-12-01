@@ -7,13 +7,14 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { z } from 'zod'
 import { authApi } from '../../api/endpoints/auth'
 
+import { t } from '../../i18n'
 const schema = z
   .object({
-    password: z.string().min(8, 'At least 8 characters'),
+    password: z.string().min(8, t('At least 8 characters')),
     password_confirmation: z.string(),
   })
   .refine((data) => data.password === data.password_confirmation, {
-    message: 'Passwords do not match',
+    message: t("Passwords do not match"),
     path: ['password_confirmation'],
   })
 
@@ -67,19 +68,19 @@ export function ResetPasswordPage() {
             <StorefrontRounded sx={{ color: '#0B1A3A', fontSize: 20 }} />
           </Box>
           <Typography variant="h6" sx={{ fontWeight: 800 }}>
-            Dukani
+            {t("Dukani")}
           </Typography>
         </Box>
 
         <Typography variant="h5" sx={{ fontWeight: 800, mb: 0.5 }}>
-          Set a new password
+          {t("Set a new password")}
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-          For {email || 'your account'}.
+          {t("For")} {email || t('your account')}.
         </Typography>
 
         {!token || !email ? (
-          <Alert severity="error">This reset link is missing information. Request a new one.</Alert>
+          <Alert severity="error">{t("This reset link is missing information. Request a new one.")}</Alert>
         ) : mutation.isSuccess ? (
           <Alert severity="success" sx={{ mb: 2 }}>
             {mutation.data.message}
@@ -88,13 +89,13 @@ export function ResetPasswordPage() {
           <>
             {mutation.isError && (
               <Alert severity="error" sx={{ mb: 2 }}>
-                {(mutation.error as any)?.response?.data?.message ?? 'This link is invalid or has expired.'}
+                {(mutation.error as any)?.response?.data?.message ?? t("This link is invalid or has expired.")}
               </Alert>
             )}
             <form onSubmit={handleSubmit((data) => mutation.mutate(data))}>
               <Stack spacing={2}>
                 <TextField
-                  label="New password"
+                  label={t("New password")}
                   type="password"
                   fullWidth
                   autoFocus
@@ -103,7 +104,7 @@ export function ResetPasswordPage() {
                   helperText={errors.password?.message}
                 />
                 <TextField
-                  label="Confirm new password"
+                  label={t("Confirm new password")}
                   type="password"
                   fullWidth
                   {...register('password_confirmation')}
@@ -124,7 +125,7 @@ export function ResetPasswordPage() {
                     '&:hover': { background: 'linear-gradient(135deg, #1D4ED8 0%, #2563EB 100%)' },
                   }}
                 >
-                  Reset password
+                  {t("Reset password")}
                 </Button>
               </Stack>
             </form>
@@ -133,13 +134,13 @@ export function ResetPasswordPage() {
 
         {mutation.isSuccess && (
           <Button fullWidth sx={{ mt: 2 }} onClick={() => navigate('/login')}>
-            Go to sign in
+            {t("Go to sign in")}
           </Button>
         )}
 
         <Typography variant="body2" sx={{ mt: 3, textAlign: 'center' }} color="text.secondary">
           <Link to="/login" style={{ color: '#2563EB', fontWeight: 600, textDecoration: 'none' }}>
-            Back to sign in
+            {t("Back to sign in")}
           </Link>
         </Typography>
       </Paper>

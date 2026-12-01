@@ -6,14 +6,15 @@ import { BusinessTools } from './BusinessTools'
 import { useCalculatorStore, type CalculatorTab } from './calculatorStore'
 import { StandardCalculator } from './StandardCalculator'
 
+import { t } from '../../i18n'
 function RecentList() {
   const { history, clearHistory, loadExpression } = useCalculatorStore()
   if (history.length === 0) {
     return (
       <Box sx={{ py: 8, textAlign: 'center', color: 'text.secondary' }}>
         <HistoryRounded sx={{ fontSize: 48, opacity: 0.35 }} />
-        <Typography sx={{ fontWeight: 700, color: 'text.primary', mt: 1 }}>No calculations yet</Typography>
-        <Typography variant="body2">Answers from “=” and saved business results appear here until you close this browser tab.</Typography>
+        <Typography sx={{ fontWeight: 700, color: 'text.primary', mt: 1 }}>{t("No calculations yet")}</Typography>
+        <Typography variant="body2">{t("Answers from “=” and saved business results appear here until you close this browser tab.")}</Typography>
       </Box>
     )
   }
@@ -21,10 +22,10 @@ function RecentList() {
     <Box>
       <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
         <Typography variant="body2" color="text.secondary">
-          This session · {history.length} calculation{history.length === 1 ? '' : 's'}
+          {t('This session · {n} calculation(s)', { n: history.length })}
         </Typography>
         <Button size="small" color="inherit" startIcon={<DeleteSweepRounded />} onClick={clearHistory}>
-          Clear
+          {t("Clear")}
         </Button>
       </Stack>
       <Stack spacing={1}>
@@ -40,17 +41,17 @@ function RecentList() {
               {h.detail}
             </Typography>
             <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mt: 0.5, gap: 1 }}>
-              <Typography sx={{ fontWeight: 800, fontSize: 18, wordBreak: 'break-word' }}>{h.title === 'Standard' ? `= ${h.result}` : h.result}</Typography>
+              <Typography sx={{ fontWeight: 800, fontSize: 18, wordBreak: 'break-word' }}>{h.title === t('Standard') ? `= ${h.result}` : h.result}</Typography>
               <Stack direction="row">
-                <Tooltip title="Use this number in the calculator">
-                  <IconButton size="small" onClick={() => loadExpression(String(h.value))} aria-label="Use in calculator">
+                <Tooltip title={t("Use this number in the calculator")}>
+                  <IconButton size="small" onClick={() => loadExpression(String(h.value))} aria-label={t("Use in calculator")}>
                     <ReplayRounded fontSize="small" />
                   </IconButton>
                 </Tooltip>
-                <Tooltip title="Copy">
+                <Tooltip title={t("Copy")}>
                   <IconButton
                     size="small"
-                    aria-label="Copy result"
+                    aria-label={t("Copy result")}
                     onClick={async () => {
                       await navigator.clipboard?.writeText(String(h.value)).catch(() => undefined)
                       useToastStore.getState().show('Copied.', 'success')
@@ -120,13 +121,13 @@ export function CalculatorPanel() {
               <CalculateRounded />
             </Box>
             <Box>
-              <Typography sx={{ fontWeight: 800, fontSize: 18, lineHeight: 1.2 }}>Calculator</Typography>
+              <Typography sx={{ fontWeight: 800, fontSize: 18, lineHeight: 1.2 }}>{t("Calculator")}</Typography>
               <Typography variant="caption" color="text.secondary">
-                Quick sums and shop maths{isPhone ? '' : ' · F9'}
+                {t("Quick sums and shop maths")}{isPhone ? '' : ' · F9'}
               </Typography>
             </Box>
           </Stack>
-          <IconButton onClick={() => setOpen(false)} aria-label="Close calculator">
+          <IconButton onClick={() => setOpen(false)} aria-label={t("Close calculator")}>
             <CloseRounded />
           </IconButton>
         </Stack>
@@ -136,9 +137,9 @@ export function CalculatorPanel() {
           variant="fullWidth"
           sx={{ minHeight: 40, '& .MuiTab-root': { textTransform: 'none', fontWeight: 700, minHeight: 40, fontSize: 14.5 } }}
         >
-          <Tab value="standard" label="Standard" />
-          <Tab value="business" label="Business" />
-          <Tab value="recent" label="Recent" />
+          <Tab value="standard" label={t("Standard")} />
+          <Tab value="business" label={t("Business")} />
+          <Tab value="recent" label={t("Recent")} />
         </Tabs>
       </Box>
       <Box sx={{ flexGrow: 1, overflowY: 'auto', p: 2.5, pb: 'calc(20px + env(safe-area-inset-bottom))' }}>

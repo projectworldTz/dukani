@@ -28,6 +28,7 @@ import { useAuthStore } from '../../stores/authStore'
 import type { Sale } from '../../types'
 import { GRAMS_PER_KG, formatQty, kgToGrams } from '../../utils/quantity'
 
+import { t } from '../../i18n'
 const STATUS_COLORS: Record<string, 'default' | 'success' | 'warning' | 'error'> = {
   held: 'default',
   completed: 'success',
@@ -51,10 +52,10 @@ export function SalesHistoryPage() {
   return (
     <Box>
       <Typography variant="h5" sx={{ fontWeight: 800, mb: 2 }}>
-        Sales History
+        {t("Sales History")}
       </Typography>
       <TextField
-        placeholder="Find a sale by receipt number…"
+        placeholder={t("Find a sale by receipt number…")}
         value={receiptSearch}
         onChange={(e) => setReceiptSearch(e.target.value)}
         size="small"
@@ -66,7 +67,7 @@ export function SalesHistoryPage() {
       <Paper variant="outlined" sx={{ display: { xs: 'block', sm: 'none' }, borderRadius: '14px', overflow: 'hidden' }}>
         {salesQuery.data?.data?.length === 0 && (
           <Typography color="text.secondary" sx={{ p: 3, textAlign: 'center' }}>
-            No sales found.
+            {t("No sales found.")}
           </Typography>
         )}
         {salesQuery.data?.data?.map((s: Sale & { cashier?: { name: string } }, i: number) => (
@@ -77,7 +78,7 @@ export function SalesHistoryPage() {
           >
             <Box sx={{ minWidth: 0, flexGrow: 1 }}>
               <Typography sx={{ fontWeight: 700, fontSize: 15 }} noWrap>
-                Sale #{Number(s.receipt_number.split('-').pop()) || s.receipt_number}
+                {t("Sale #")}{Number(s.receipt_number.split('-').pop()) || s.receipt_number}
               </Typography>
               <Typography variant="caption" color="text.secondary" noWrap component="div">
                 {new Date(s.completed_at ?? s.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
@@ -98,11 +99,11 @@ export function SalesHistoryPage() {
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>Receipt #</TableCell>
-              <TableCell>Cashier</TableCell>
-              <TableCell>Status</TableCell>
-              <TableCell align="right">Total</TableCell>
-              <TableCell align="right">Paid</TableCell>
+              <TableCell>{t("Receipt #")}</TableCell>
+              <TableCell>{t("Cashier")}</TableCell>
+              <TableCell>{t("Status")}</TableCell>
+              <TableCell align="right">{t("Total")}</TableCell>
+              <TableCell align="right">{t("Paid")}</TableCell>
               <TableCell />
             </TableRow>
           </TableHead>
@@ -155,7 +156,7 @@ function SaleDetailDialog({ id, canReturn, currency, onClose }: { id: number; ca
       setReturnMode(false)
       setSelected({})
     },
-    meta: { successMessage: 'Return processed.' },
+    meta: { successMessage: t("Return processed.") },
   })
 
   const sale = query.data
@@ -170,10 +171,10 @@ function SaleDetailDialog({ id, canReturn, currency, onClose }: { id: number; ca
               <TableHead>
                 <TableRow>
                   {returnMode && <TableCell padding="checkbox" />}
-                  <TableCell>Product</TableCell>
-                  <TableCell align="right">Qty</TableCell>
-                  <TableCell align="right">Line total</TableCell>
-                  {returnMode && <TableCell>Condition</TableCell>}
+                  <TableCell>{t("Product")}</TableCell>
+                  <TableCell align="right">{t("Qty")}</TableCell>
+                  <TableCell align="right">{t("Line total")}</TableCell>
+                  {returnMode && <TableCell>{t("Condition")}</TableCell>}
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -209,7 +210,7 @@ function SaleDetailDialog({ id, canReturn, currency, onClose }: { id: number; ca
                             }))
                           }
                           sx={{ width: (item.price_divisor ?? 1) > 1 ? 100 : 70 }}
-                          slotProps={(item.price_divisor ?? 1) > 1 ? { htmlInput: { max: item.quantity / GRAMS_PER_KG, min: 0.001, step: 0.001 }, input: { endAdornment: <span style={{ fontSize: 12, marginLeft: 4 }}>kg</span> } } : { htmlInput: { max: item.quantity, min: 1 } }}
+                          slotProps={(item.price_divisor ?? 1) > 1 ? { htmlInput: { max: item.quantity / GRAMS_PER_KG, min: 0.001, step: 0.001 }, input: { endAdornment: <span style={{ fontSize: 12, marginLeft: 4 }}>{t("kg")}</span> } } : { htmlInput: { max: item.quantity, min: 1 } }}
                         />
                       ) : (
                         formatQty(item.quantity, (item.price_divisor ?? 1) > 1)
@@ -230,8 +231,8 @@ function SaleDetailDialog({ id, canReturn, currency, onClose }: { id: number; ca
                             }
                             sx={{ width: 110 }}
                           >
-                            <MenuItem value="sellable">Sellable</MenuItem>
-                            <MenuItem value="damaged">Damaged</MenuItem>
+                            <MenuItem value="sellable">{t("Sellable")}</MenuItem>
+                            <MenuItem value="damaged">{t("Damaged")}</MenuItem>
                           </TextField>
                         )}
                       </TableCell>
@@ -242,12 +243,12 @@ function SaleDetailDialog({ id, canReturn, currency, onClose }: { id: number; ca
             </Table>
 
             {returnMode && (
-              <TextField label="Reason" value={reason} onChange={(e) => setReason(e.target.value)} fullWidth size="small" />
+              <TextField label={t("Reason")} value={reason} onChange={(e) => setReason(e.target.value)} fullWidth size="small" />
             )}
 
             <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
               <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                Total
+                {t("Total")}
               </Typography>
               <Typography variant="body2" sx={{ fontWeight: 700 }}>
                 {currency} {Number(sale.grand_total).toLocaleString()}
@@ -257,16 +258,16 @@ function SaleDetailDialog({ id, canReturn, currency, onClose }: { id: number; ca
         )}
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2 }}>
-        <Button onClick={onClose}>Close</Button>
+        <Button onClick={onClose}>{t("Close")}</Button>
         {sale?.status === 'completed' && !returnMode && (
           <Button startIcon={<Print />} onClick={() => setReceiptSale(sale)}>
-            Print receipt
+            {t("Print receipt")}
           </Button>
         )}
-        {canReturn && sale?.status === 'completed' && !returnMode && <Button onClick={() => setReturnMode(true)}>Process return</Button>}
+        {canReturn && sale?.status === 'completed' && !returnMode && <Button onClick={() => setReturnMode(true)}>{t("Process return")}</Button>}
         {returnMode && (
           <Button variant="contained" disabled={Object.keys(selected).length === 0} loading={returnMutation.isPending} onClick={() => returnMutation.mutate()}>
-            Confirm return
+            {t("Confirm return")}
           </Button>
         )}
       </DialogActions>

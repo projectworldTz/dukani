@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { inventoryApi } from '../../api/endpoints/inventory'
 
+import { t } from '../../i18n'
 interface InventoryRow {
   id: number
   quantity: number
@@ -24,11 +25,11 @@ export function InventoryPage() {
   return (
     <Box>
       <Typography variant="h5" sx={{ fontWeight: 800 }} gutterBottom>
-        Inventory
+        {t("Inventory")}
       </Typography>
       <FormControlLabel
         control={<Switch checked={lowStockOnly} onChange={(e) => setLowStockOnly(e.target.checked)} />}
-        label="Low stock only"
+        label={t("Low stock only")}
         sx={{ mb: 2 }}
       />
 
@@ -36,11 +37,11 @@ export function InventoryPage() {
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>Product</TableCell>
-              <TableCell>Branch</TableCell>
-              <TableCell align="right">Quantity</TableCell>
-              <TableCell align="right">Reorder level</TableCell>
-              <TableCell>Status</TableCell>
+              <TableCell>{t("Product")}</TableCell>
+              <TableCell>{t("Branch")}</TableCell>
+              <TableCell align="right">{t("Quantity")}</TableCell>
+              <TableCell align="right">{t("Reorder level")}</TableCell>
+              <TableCell>{t("Status")}</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -60,11 +61,11 @@ export function InventoryPage() {
                   <TableCell align="right">{reorderLevel}</TableCell>
                   <TableCell>
                     {row.quantity === 0 ? (
-                      <Chip label="Out of stock" size="small" color="error" />
+                      <Chip label={t("Out of stock")} size="small" color="error" />
                     ) : isLow ? (
-                      <Chip label="Low stock" size="small" color="warning" />
+                      <Chip label={t("Low stock")} size="small" color="warning" />
                     ) : (
-                      <Chip label="OK" size="small" color="success" variant="outlined" />
+                      <Chip label={t("OK")} size="small" color="success" variant="outlined" />
                     )}
                   </TableCell>
                 </TableRow>

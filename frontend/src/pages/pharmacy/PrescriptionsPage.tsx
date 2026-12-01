@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom'
 import { pharmacyApi } from '../../api/endpoints/pharmacy'
 import { useAuthStore } from '../../stores/authStore'
 
+import { t } from '../../i18n'
 /** The prescriptions book: every prescription-only sale, searchable by patient, prescriber or Rx number. */
 export function PrescriptionsPage() {
   const currency = useAuthStore((s) => s.user?.business?.currency ?? '')
@@ -22,13 +23,13 @@ export function PrescriptionsPage() {
   return (
     <Box>
       <Typography variant="h5" sx={{ fontWeight: 800 }}>
-        Prescriptions
+        {t("Prescriptions")}
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-        Every prescription dispensed, with the patient, prescriber and what was given.
+        {t("Every prescription dispensed, with the patient, prescriber and what was given.")}
       </Typography>
       <TextField
-        placeholder="Search patient, prescriber or Rx number…"
+        placeholder={t("Search patient, prescriber or Rx number…")}
         value={search}
         onChange={(e) => {
           setSearch(e.target.value)
@@ -44,9 +45,9 @@ export function PrescriptionsPage() {
       {query.isSuccess && rows.length === 0 && (
         <Paper variant="outlined" sx={{ p: 5, textAlign: 'center', borderRadius: '12px', borderStyle: 'dashed' }}>
           <AssignmentOutlined sx={{ fontSize: 48, color: 'text.disabled' }} />
-          <Typography sx={{ fontWeight: 700 }}>{deferred ? 'No prescriptions match your search' : 'No prescriptions yet'}</Typography>
+          <Typography sx={{ fontWeight: 700 }}>{deferred ? t("No prescriptions match your search") : t("No prescriptions yet")}</Typography>
           <Typography variant="body2" color="text.secondary">
-            When you dispense a prescription-only medicine, its prescription is saved here.
+            {t("When you dispense a prescription-only medicine, its prescription is saved here.")}
           </Typography>
         </Paper>
       )}
@@ -58,11 +59,11 @@ export function PrescriptionsPage() {
               <Box sx={{ minWidth: 0 }}>
                 <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
                   <Typography sx={{ fontWeight: 800, fontSize: 16 }}>{p.patient_name}</Typography>
-                  {p.patient_age != null && <Typography variant="body2" color="text.secondary">{p.patient_age} yrs</Typography>}
+                  {p.patient_age != null && <Typography variant="body2" color="text.secondary">{p.patient_age} {t("yrs")}</Typography>}
                   <Chip label={`Rx ${p.rx_number}`} size="small" color="primary" variant="outlined" sx={{ fontWeight: 700 }} />
                 </Stack>
                 <Typography variant="body2" color="text.secondary">
-                  Prescribed by <strong>{p.prescriber_name}</strong>
+                  {t("Prescribed by")} <strong>{p.prescriber_name}</strong>
                   {p.prescriber_reg_no ? ` (Reg. ${p.prescriber_reg_no})` : ''}
                   {p.facility ? ` · ${p.facility}` : ''}
                 </Typography>
@@ -90,7 +91,7 @@ export function PrescriptionsPage() {
             )}
             {p.notes && (
               <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.75 }}>
-                Note: {p.notes}
+                {t("Note:")} {p.notes}
               </Typography>
             )}
           </Paper>
